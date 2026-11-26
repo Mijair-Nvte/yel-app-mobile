@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -15,9 +16,16 @@ import { CourseCard } from '@/components/courses/CourseCard';
 import { useCourses } from '@/hooks/courses/useCourses';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 
+const HORIZONTAL_PADDING = 24;
+const GRID_GAP = 12;
+
 export default function CoursesScreen() {
   const router = useRouter();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID as string;
+  const { width } = useWindowDimensions();
+
+  // 2 columnas: ancho total - padding lateral - espacio entre columnas
+  const itemWidth = (width - HORIZONTAL_PADDING * 2 - GRID_GAP) / 2;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [tab, setTab] = useState<'explore' | 'enrolled'>('explore');
@@ -35,7 +43,11 @@ export default function CoursesScreen() {
   return (
     <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: HORIZONTAL_PADDING,
+          paddingTop: 16,
+          paddingBottom: 40,
+        }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -43,7 +55,7 @@ export default function CoursesScreen() {
         }
       >
         {/* Títulos */}
-        <Text className="mb-1 text-3xl font-black tracking-tight text-negro">Academia</Text>
+        <Text className="mb-1 text-4xl font-black tracking-tight text-negro">Academia</Text>
         <Text className="mb-6 text-base font-medium text-gris">
           Encuentra tu camino y domina nuevas habilidades.
         </Text>
@@ -57,7 +69,7 @@ export default function CoursesScreen() {
                 key={value}
                 onPress={() => setTab(value)}
                 activeOpacity={0.85}
-                className={`h-10 flex-1 items-center justify-center rounded-full ${isActive ? 'bg-negro' : ''}`}
+                className={`h-14 flex-1 items-center justify-center rounded-full ${isActive ? 'bg-negro' : ''}`}
               >
                 <Text className={`text-sm font-bold ${isActive ? 'text-blanco' : 'text-grafito'}`}>
                   {value === 'explore' ? 'Explorar' : 'Mis cursos'}
@@ -115,33 +127,36 @@ export default function CoursesScreen() {
           </View>
         )}
 
-        {/* Lista */}
-        {filteredCourses.map((item) => (
-          <CourseCard
-            key={item.uid}
-            title={item.title}
-            category="Curso"
-            description={item.description}
-            coverUrl={item.cover_url ?? undefined}
-            isFree={item.is_free}
-            price={item.price}
-            duration={`${item.modules_count} módulos`}
-            progress={tab === 'enrolled' ? item.progress_percentage || 0 : 0}
-            onPress={() => {
-              if (tab === 'enrolled') {
-                router.push({
-                  pathname: '/(app)/course-player',
-                  params: { courseUid: item.uid },
-                });
-              } else {
-                router.push({
-                  pathname: '/course-detail',
-                  params: { courseUid: item.uid, slug: item.slug },
-                });
-              }
-            }}
-          />
-        ))}
+        {/* Lista en 2 columnas */}
+        <View className="flex-row flex-wrap" style={{ columnGap: GRID_GAP, rowGap: 16 }}>
+          {filteredCourses.map((item) => (
+            <View key={item.uid} style={{ width: itemWidth }}>
+              <CourseCard
+                title={item.title}
+                category="Curso"
+                description={item.description}
+                coverUrl={item.cover_url ?? undefined}
+                isFree={item.is_free}
+                price={item.price}
+                duration={`${item.modules_count} ${item.modules_count === 1 ? 'módulo' : 'módulos'}`}
+                progress={tab === 'enrolled' ? item.progress_percentage || 0 : 0}
+                onPress={() => {
+                  if (tab === 'enrolled') {
+                    router.push({
+                      pathname: '/(app)/course-player',
+                      params: { courseUid: item.uid },
+                    });
+                  } else {
+                    router.push({
+                      pathname: '/course-detail',
+                      params: { courseUid: item.uid, slug: item.slug },
+                    });
+                  }
+                }}
+              />
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </ScreenWrapper>
   );

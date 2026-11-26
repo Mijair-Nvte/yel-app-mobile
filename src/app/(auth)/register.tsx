@@ -88,11 +88,11 @@ export default function RegisterScreen() {
           </View>
 
           {/* Títulos */}
-          <Text className="mb-2 text-3xl font-black tracking-tight text-negro">
+          <Text className="mb-2 text-4xl font-black tracking-tight text-negro">
             Crea tu cuenta
           </Text>
           <Text className="mb-8 text-base font-medium text-gris">
-            Empieza a aprender con cursos y eventos.
+            Solo toma un minuto.
           </Text>
 
           {/* Error */}
@@ -103,37 +103,45 @@ export default function RegisterScreen() {
           )}
 
           {/* Formulario */}
+          <Text className="mb-2 font-bold text-negro">Nombre completo</Text>
           <Input
-            placeholder="Nombre completo"
+            placeholder="Tu nombre"
             autoCapitalize="words"
             autoComplete="name"
             value={name}
             onChangeText={setName}
+            accessibilityLabel="Nombre completo"
           />
 
+          <Text className="mb-2 font-bold text-negro">Correo electrónico</Text>
           <Input
-            placeholder="Correo electrónico"
+            placeholder="tu@correo.com"
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
             value={email}
             onChangeText={setEmail}
+            accessibilityLabel="Correo electrónico"
           />
 
+          <Text className="mb-2 font-bold text-negro">Contraseña</Text>
           <Input
-            placeholder="Contraseña"
+            placeholder="Mínimo 8 caracteres"
             isPassword
             autoComplete="new-password"
             value={password}
             onChangeText={setPassword}
+            accessibilityLabel="Contraseña"
           />
 
+          <Text className="mb-2 font-bold text-negro">Confirmar contraseña</Text>
           <Input
-            placeholder="Confirmar contraseña"
+            placeholder="Repite tu contraseña"
             isPassword
             autoComplete="new-password"
             value={passwordConfirmation}
             onChangeText={setPasswordConfirmation}
+            accessibilityLabel="Confirmar contraseña"
           />
 
           {/* Aceptación */}

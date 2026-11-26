@@ -113,7 +113,7 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
             </Text>
 
             {/* Formulario */}
-            <Text className="mb-1.5 ml-1 text-xs font-bold text-negro">Nombre *</Text>
+            <Text className="mb-1.5 ml-1 text font-bold text-negro">Nombre *</Text>
             <Input
               placeholder="Tu nombre"
               autoComplete="given-name"
@@ -121,7 +121,7 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
               onChangeText={setFirstName}
             />
 
-            <Text className="mb-1.5 ml-1 text-xs font-bold text-negro">Apellido</Text>
+            <Text className="mb-1.5 ml-1 text font-bold text-negro">Apellido</Text>
             <Input
               placeholder="Tu apellido (opcional)"
               autoComplete="family-name"
@@ -129,7 +129,7 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
               onChangeText={setLastName}
             />
 
-            <Text className="mb-1.5 ml-1 text-xs font-bold text-negro">Correo electrónico *</Text>
+            <Text className="mb-1.5 ml-1 text font-bold text-negro">Correo electrónico *</Text>
             <Input
               placeholder="tucorreo@ejemplo.com"
               autoCapitalize="none"
@@ -139,7 +139,7 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
               onChangeText={setEmail}
             />
 
-            <Text className="mb-1.5 ml-1 text-xs font-bold text-negro">Teléfono</Text>
+            <Text className="mb-1.5 ml-1 text font-bold text-negro">Teléfono</Text>
             <Input
               placeholder="Tu número (opcional)"
               keyboardType="phone-pad"

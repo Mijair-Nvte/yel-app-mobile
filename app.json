@@ -1,17 +1,18 @@
 {
   "expo": {
-    "name": "Créalo by KCH",
-    "slug": "crealo-app",
+    "name": "Crealo by KCH",
+    "slug": "crealo-by-kch",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "crealoapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.kennethch.crealo",
-      "icon": "./assets/expo.icon",
+        "icon": "./assets/images/icon.png",
       "infoPlist": {
+         "CFBundleDisplayName": "Créalo by KCH",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -47,7 +48,8 @@
           "supportsPictureInPicture": true
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -60,8 +62,9 @@
         }
       },
       "eas": {
-        "projectId": "22a0c206-4af1-48da-9006-50e4dae0ef9a"
+        "projectId": "58dfc062-6643-4799-9090-2a55178d0c03"
       }
-    }
+    },
+    "owner": "mijairdev"
   }
 }

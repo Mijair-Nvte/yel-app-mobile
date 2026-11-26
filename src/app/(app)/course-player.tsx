@@ -1,10 +1,24 @@
+// src/app/(app)/course-player.tsx
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { courseService, CourseDetail, Lesson } from '@/services/courses/course.service';
+
+const ACCENT = '#4F6B45';
+const ACCENT_SOFT = '#A8B89C';
+const VIDEO_GRADIENT = ['#111411', '#33402F', '#5A6B50'] as const;
 
 export default function CoursePlayerScreen() {
   const router = useRouter();
@@ -84,130 +98,142 @@ export default function CoursePlayerScreen() {
   }
 
   const isCompleted = Boolean(activeLesson?.is_completed);
+  const hasManyModules = (course?.modules.length ?? 0) > 1;
 
   return (
-    <ScreenWrapper statusBarStyle="light" backgroundColor="#000000">
-      {/* Video */}
-      <View className="relative w-full bg-negro" style={{ height: 240 }}>
+    <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
+      {/* Header */}
+      <View className="px-6 pb-4 pt-2">
         <TouchableOpacity
           onPress={() => router.back()}
           accessibilityLabel="Regresar"
-          className="absolute left-4 top-4 z-10 h-10 w-10 items-center justify-center rounded-full bg-negro/60"
+          className="h-11 w-11 items-center justify-center rounded-full bg-humo active:opacity-70"
         >
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={22} color="#000000" />
         </TouchableOpacity>
-
-        {activeLesson?.video_url ? (
-          <VideoView
-            player={player}
-            style={{ flex: 1 }}
-            allowsPictureInPicture
-            contentFit="contain"
-            nativeControls
-          />
-        ) : (
-          <View className="flex-1 items-center justify-center bg-carbon">
-            <Ionicons name="videocam-off-outline" size={36} color="rgba(255,255,255,0.3)" />
-            <Text className="mt-2 text-sm font-medium text-blanco/40">Video no disponible</Text>
-          </View>
-        )}
       </View>
 
-      {/* Contenido */}
-      <View className="flex-1 bg-blanco">
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Lección actual */}
-          <Text className="mb-1 text-[11px] font-bold uppercase tracking-widest text-gris">
-            Reproduciendo ahora
-          </Text>
-          <Text className="mb-4 text-xl font-extrabold leading-tight tracking-tight text-negro">
-            {activeLesson?.title}
-          </Text>
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Video */}
+        <View className="mb-6 h-52 w-full overflow-hidden rounded-[28px]">
+          <LinearGradient
+            colors={VIDEO_GRADIENT}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
 
-          <TouchableOpacity
-            onPress={handleToggleCompletion}
-            disabled={isToggling}
-            activeOpacity={0.85}
-            className={`mb-8 h-11 flex-row items-center justify-center self-start rounded-full px-5 ${
-              isCompleted ? 'bg-negro' : 'border border-niebla bg-blanco'
-            }`}
-          >
-            {isToggling ? (
-              <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : '#000000'} />
-            ) : (
-              <>
-                <Ionicons
-                  name={isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={18}
-                  color={isCompleted ? '#FFFFFF' : '#000000'}
-                />
-                <Text className={`ml-2 text-sm font-bold ${isCompleted ? 'text-blanco' : 'text-negro'}`}>
-                  {isCompleted ? 'Completada' : 'Marcar como vista'}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          {/* Módulos */}
-          {course?.modules.map((mod, modIndex) => (
-            <View key={mod.uid} className="mb-4 overflow-hidden rounded-3xl border border-niebla bg-blanco">
-              <View className="border-b border-niebla bg-humo px-5 py-3.5">
-                <Text className="mb-0.5 text-[11px] font-bold uppercase tracking-widest text-gris">
-                  Módulo {modIndex + 1}
-                </Text>
-                <Text className="text-sm font-bold text-negro">{mod.title}</Text>
+          {activeLesson?.video_url ? (
+            <VideoView
+              player={player}
+              style={{ flex: 1 }}
+              allowsPictureInPicture
+              fullscreenOptions={{ enable: true }}
+              contentFit="contain"
+              nativeControls
+            />
+          ) : (
+            <View className="flex-1 items-center justify-center">
+              <View className="h-16 w-16 items-center justify-center rounded-full bg-blanco">
+                <Ionicons name="videocam-off-outline" size={26} color="#000000" />
               </View>
+              <Text className="mt-3 text-sm font-medium text-blanco/70">Video no disponible</Text>
+            </View>
+          )}
+        </View>
 
-              {mod.lessons.map((lesson, index) => {
-                const isPlaying = activeLesson?.uid === lesson.uid;
-                const isLast = index === mod.lessons.length - 1;
+        {/* Lección actual */}
+        <Text className="mb-2 text-xs font-bold uppercase tracking-[3px] text-[#4F6B45]">
+          Reproduciendo ahora
+        </Text>
+        <Text className="mb-5 text-[28px] font-black leading-[34px] tracking-tight text-negro">
+          {activeLesson?.title}
+        </Text>
 
-                return (
-                  <TouchableOpacity
-                    key={lesson.uid}
-                    onPress={() => setActiveLesson(lesson)}
-                    activeOpacity={0.7}
-                    className={`flex-row items-center px-5 py-4 ${!isLast ? 'border-b border-niebla' : ''} ${
-                      isPlaying ? 'bg-humo' : 'bg-blanco'
+        <TouchableOpacity
+          onPress={handleToggleCompletion}
+          disabled={isToggling}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          className={`mb-8 h-14 w-full flex-row items-center justify-center rounded-full ${
+            isCompleted ? 'bg-negro' : 'border-2 border-negro bg-blanco'
+          }`}
+        >
+          {isToggling ? (
+            <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : '#000000'} />
+          ) : (
+            <>
+              {isCompleted && <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />}
+              <Text
+                className={`text-base font-bold ${isCompleted ? 'ml-2 text-blanco' : 'text-negro'}`}
+              >
+                {isCompleted ? 'Completada' : 'Marcar como vista'}
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        {/* Módulos */}
+        <Text className="mb-4 text-xl font-extrabold tracking-tight text-negro">Módulos</Text>
+
+        {course?.modules.map((mod, modIndex) => (
+          <View key={mod.uid} className="mb-4">
+            {hasManyModules && (
+              <Text className="mb-3 text-[11px] font-bold uppercase tracking-widest text-gris">
+                Módulo {modIndex + 1} · {mod.title}
+              </Text>
+            )}
+
+            {mod.lessons.map((lesson, index) => {
+              const isPlaying = activeLesson?.uid === lesson.uid;
+
+              return (
+                <TouchableOpacity
+                  key={lesson.uid}
+                  onPress={() => setActiveLesson(lesson)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isPlaying }}
+                  className={`mb-2.5 flex-row items-center rounded-3xl px-4 py-4 ${
+                    isPlaying ? 'bg-negro' : 'bg-humo'
+                  }`}
+                >
+                  {/* Estado */}
+                  <View
+                    className={`h-10 w-10 items-center justify-center rounded-full ${
+                      isPlaying ? 'bg-[#A8B89C]' : lesson.is_completed ? 'bg-negro' : 'bg-blanco'
                     }`}
                   >
-                    {/* Estado */}
-                    <View
-                      className={`mr-3 h-9 w-9 items-center justify-center rounded-full ${
-                        lesson.is_completed
-                          ? 'bg-negro'
-                          : isPlaying
-                          ? 'border-2 border-negro bg-blanco'
-                          : 'bg-humo'
-                      }`}
-                    >
-                      <Ionicons
-                        name={lesson.is_completed ? 'checkmark' : isPlaying ? 'play' : 'play-outline'}
-                        size={15}
-                        color={lesson.is_completed ? '#FFFFFF' : isPlaying ? '#000000' : '#8C8C8C'}
-                      />
-                    </View>
+                    {isPlaying ? (
+                      <Ionicons name="play" size={16} color="#000000" style={{ marginLeft: 2 }} />
+                    ) : lesson.is_completed ? (
+                      <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+                    ) : (
+                      <Text className="text-base font-bold text-negro">{index + 1}</Text>
+                    )}
+                  </View>
 
+                  {/* Texto */}
+                  <View className="ml-4 flex-1">
                     <Text
-                      className={`flex-1 pr-2 text-sm ${isPlaying ? 'font-bold text-negro' : 'font-medium text-grafito'}`}
+                      className={`text-base font-semibold leading-5 ${isPlaying ? 'text-blanco' : 'text-negro'}`}
                       numberOfLines={2}
                     >
                       {lesson.title}
                     </Text>
-
-                    <Text className={`text-xs font-medium ${isPlaying ? 'text-negro' : 'text-gris'}`}>
+                    <Text className={`mt-0.5 text-sm ${isPlaying ? 'text-blanco/60' : 'text-gris'}`}>
                       {formatDuration(lesson.duration_seconds)}
                     </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </ScrollView>
     </ScreenWrapper>
   );
 }

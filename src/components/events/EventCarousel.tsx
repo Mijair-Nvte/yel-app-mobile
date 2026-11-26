@@ -1,7 +1,16 @@
 // src/components/events/EventCarousel.tsx
 import React from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, useWindowDimensions, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+  useWindowDimensions,
+  ActivityIndicator,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { EventItem } from '@/services/events/event.service';
 
 interface EventCarouselProps {
@@ -10,23 +19,32 @@ interface EventCarouselProps {
   onRegisterPress: (event: EventItem) => void;
 }
 
+const ACCENT = '#4F6B45';
+const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+// "30 NOV · 18:30" — sin depender de Intl para que se vea igual en iOS y Android
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString;
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} · ${hours}:${minutes}`;
+};
+
 export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading, onRegisterPress }) => {
+  const router = useRouter();
   const { width } = useWindowDimensions();
-  const cardWidth = Math.min(width * 0.72, 280);
+  const cardWidth = Math.min(width * 0.7, 300);
 
-  const formatDate = (dateString: string) => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const header = (
-    <View className="mb-4 flex-row items-center">
-      <View className="mr-2 h-2 w-2 rounded-full bg-negro" />
+  const renderHeader = (showSeeAll: boolean) => (
+    <View className="mb-4 flex-row items-center justify-between">
       <Text className="text-xl font-extrabold tracking-tight text-negro">Próximos eventos</Text>
+      {showSeeAll && (
+        <TouchableOpacity onPress={() => router.push('/events')} className="flex-row items-center">
+          <Text className="text-sm font-semibold text-negro">Ver todos</Text>
+          <Ionicons name="chevron-forward" size={14} color="#000000" />
+        </TouchableOpacity>
+      )}
     </View>
   );
 
@@ -37,8 +55,8 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
   if (events.length === 0) {
     return (
       <View className="mb-10">
-        {header}
-        <View className="items-center rounded-3xl border border-niebla bg-humo p-6">
+        {renderHeader(false)}
+        <View className="items-center rounded-[28px] border border-niebla bg-humo p-6">
           <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-blanco">
             <Ionicons name="calendar-outline" size={22} color="#000000" />
           </View>
@@ -52,7 +70,7 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
 
   return (
     <View className="mb-10">
-      {header}
+      {renderHeader(true)}
 
       <ScrollView
         horizontal
@@ -64,42 +82,48 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
           <View
             key={event.uid}
             style={{ width: cardWidth }}
-            className="mr-4 overflow-hidden rounded-3xl border border-niebla bg-blanco"
+            className="mr-4 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
           >
             {/* Portada */}
-            <View className="h-36 bg-humo">
+            <View className="h-32 bg-carbon">
               {event.cover_image_url ? (
                 <Image source={{ uri: event.cover_image_url }} className="h-full w-full" resizeMode="cover" />
               ) : (
-                <View className="h-full w-full items-center justify-center">
-                  <Ionicons name="calendar-outline" size={28} color="#8C8C8C" />
+                <View className="h-full w-full justify-end p-4">
+                  <Text className="text-xl font-black tracking-tight text-blanco" numberOfLines={2}>
+                    {event.title}
+                  </Text>
                 </View>
               )}
 
               {/* Estado */}
-              <View className="absolute left-3 top-3 rounded-full bg-negro px-3 py-1">
-                <Text className="text-[11px] font-extrabold uppercase tracking-wider text-blanco">
-                  {event.status || 'En vivo'}
+              <View className="absolute left-3 top-3 rounded-full bg-blanco px-3.5 py-1.5">
+                <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-negro">
+                  {event.status || 'Próximo'}
                 </Text>
               </View>
             </View>
 
             {/* Información */}
             <View className="p-4">
-              <Text className="mb-1 text-xs font-bold uppercase tracking-wide text-gris">
-                {formatDate(event.starts_at)}
-              </Text>
-              <Text className="mb-4 text-base font-extrabold tracking-tight text-negro" numberOfLines={1}>
+              <View className="mb-1.5 flex-row items-center">
+                <Ionicons name="time-outline" size={15} color={ACCENT} />
+                <Text className="ml-1.5 text-xs font-bold uppercase tracking-[1.5px] text-[#4F6B45]">
+                  {formatDate(event.starts_at)}
+                </Text>
+              </View>
+
+              <Text className="mb-4 text-base font-bold tracking-tight text-negro" numberOfLines={1}>
                 {event.title}
               </Text>
 
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() => onRegisterPress(event)}
-                className="h-11 flex-row items-center justify-center rounded-full bg-negro"
+                className="h-12 flex-row items-center justify-center rounded-full bg-negro"
               >
-                <Text className="mr-2 text-sm font-bold text-blanco">Reservar lugar</Text>
-                <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+                <Text className="mr-2 text-base font-bold text-blanco">Reservar lugar</Text>
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
           </View>

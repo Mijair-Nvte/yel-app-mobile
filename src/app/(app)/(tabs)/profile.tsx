@@ -85,7 +85,7 @@ export default function ProfileScreen() {
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text className="mb-6 text-3xl font-black tracking-tight text-negro">Perfil</Text>
+        <Text className="mb-6 text-4xl font-black tracking-tight text-negro">Perfil</Text>
 
         {/* Tarjeta de usuario */}
         <View className="mb-8 flex-row items-center rounded-3xl bg-negro p-5">
@@ -100,10 +100,10 @@ export default function ProfileScreen() {
             </View>
           )}
           <View className="ml-4 flex-1">
-            <Text className="text-lg font-extrabold tracking-tight text-blanco" numberOfLines={1}>
+            <Text className="text-2xl font-extrabold tracking-tight text-blanco" numberOfLines={1}>
               {fullName}
             </Text>
-            <Text className="mt-0.5 text-sm text-blanco/60" numberOfLines={1}>
+            <Text className="mt-0.5 text text-blanco/60" numberOfLines={1}>
               {user?.email}
             </Text>
           </View>
@@ -174,7 +174,7 @@ export default function ProfileScreen() {
           className="mb-4 h-14 flex-row items-center justify-center rounded-full border border-niebla bg-blanco"
         >
           <Ionicons name="log-out-outline" size={20} color="#000000" style={{ marginRight: 8 }} />
-          <Text className="text-base font-bold text-negro">Cerrar sesión</Text>
+          <Text className="text font-bold text-negro">Cerrar sesión</Text>
         </TouchableOpacity>
 
         {/* Eliminar cuenta (requisito de Apple) */}

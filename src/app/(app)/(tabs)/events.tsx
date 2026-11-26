@@ -1,6 +1,16 @@
 // src/app/(app)/(tabs)/events.tsx
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TextInput, ActivityIndicator, RefreshControl, TouchableOpacity, Image } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TextInput,
+  ActivityIndicator,
+  RefreshControl,
+  TouchableOpacity,
+  Image,
+  useWindowDimensions,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEvents } from '@/hooks/events/useEvents';
@@ -9,9 +19,26 @@ import { EventRegisterModal } from '@/components/events/EventRegisterModal';
 import { EventItem } from '@/services/events/event.service';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 
+const HORIZONTAL_PADDING = 24;
+const GRID_GAP = 12;
+const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+// "30 NOV · 18:30" — corto para que quepa en media pantalla
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString;
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} · ${hours}:${minutes}`;
+};
+
 export default function EventsScreen() {
   const router = useRouter();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID || '';
+  const { width } = useWindowDimensions();
+
+  // 2 columnas: ancho total - padding lateral - espacio entre columnas
+  const itemWidth = (width - HORIZONTAL_PADDING * 2 - GRID_GAP) / 2;
 
   const { events, isLoading, error, refetch } = useEvents(companyUid, 'explore');
   const { user } = useProfile();
@@ -19,15 +46,6 @@ export default function EventsScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-
-  const formatDate = (dateString: string) => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return dateString;
-    }
-  };
 
   const query = searchQuery.toLowerCase();
   const filteredEvents =
@@ -40,7 +58,11 @@ export default function EventsScreen() {
   return (
     <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: HORIZONTAL_PADDING,
+          paddingTop: 16,
+          paddingBottom: 40,
+        }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -48,7 +70,7 @@ export default function EventsScreen() {
         }
       >
         {/* Títulos */}
-        <Text className="mb-1 text-3xl font-black tracking-tight text-negro">Eventos</Text>
+        <Text className="mb-1 text-4xl font-black tracking-tight text-negro">Eventos</Text>
         <Text className="mb-6 text-base font-medium text-gris">
           Participa en conferencias y sesiones en vivo.
         </Text>
@@ -113,61 +135,73 @@ export default function EventsScreen() {
           </View>
         )}
 
-        {/* Lista */}
-        {filteredEvents.map((event) => (
-          <View key={event.uid} className="mb-5 overflow-hidden rounded-3xl border border-niebla bg-blanco">
-            {/* Portada */}
-            <View className="h-44 bg-humo">
-              {event.cover_image_url ? (
-                <Image source={{ uri: event.cover_image_url }} className="h-full w-full" resizeMode="cover" />
-              ) : (
-                <View className="h-full w-full items-center justify-center">
-                  <Ionicons name="calendar-outline" size={32} color="#8C8C8C" />
+        {/* Lista en 2 columnas */}
+        <View className="flex-row flex-wrap" style={{ columnGap: GRID_GAP, rowGap: 16 }}>
+          {filteredEvents.map((event) => (
+            <View
+              key={event.uid}
+              style={{ width: itemWidth }}
+              className="overflow-hidden rounded-3xl border border-niebla bg-blanco"
+            >
+              {/* Portada */}
+              <View className="h-28 bg-humo">
+                {event.cover_image_url ? (
+                  <Image source={{ uri: event.cover_image_url }} className="h-full w-full" resizeMode="cover" />
+                ) : (
+                  <View className="h-full w-full items-center justify-center">
+                    <Ionicons name="calendar-outline" size={28} color="#8C8C8C" />
+                  </View>
+                )}
+
+                <View className="absolute left-2.5 top-2.5 rounded-full bg-blanco px-3 py-1">
+                  <Text className="text-[10px] font-extrabold uppercase tracking-wider text-negro">
+                    {event.status || 'Disponible'}
+                  </Text>
                 </View>
-              )}
-
-              <View className="absolute left-3 top-3 rounded-full bg-negro px-3 py-1">
-                <Text className="text-[11px] font-extrabold uppercase tracking-wider text-blanco">
-                  {event.status || 'Disponible'}
-                </Text>
-              </View>
-            </View>
-
-            {/* Información */}
-            <View className="p-5">
-              <View className="mb-2 flex-row items-center">
-                <Ionicons name="time-outline" size={14} color="#3A3A3A" />
-                <Text className="ml-1.5 text-xs font-bold uppercase tracking-wide text-grafito">
-                  {formatDate(event.starts_at)}
-                </Text>
               </View>
 
-              <Text className="mb-1.5 text-lg font-extrabold leading-tight tracking-tight text-negro" numberOfLines={2}>
-                {event.title}
-              </Text>
+              {/* Información */}
+              <View className="flex-1 p-4">
+                <View className="mb-1.5 flex-row items-center">
+                  <Ionicons name="time-outline" size={13} color="#4F6B45" />
+                  <Text
+                    className="ml-1 text-[11px] font-bold uppercase tracking-wide text-[#4F6B45]"
+                    numberOfLines={1}
+                  >
+                    {formatDate(event.starts_at)}
+                  </Text>
+                </View>
 
-              {event.description ? (
-                <Text className="mb-5 text-sm leading-relaxed text-gris" numberOfLines={2}>
-                  {event.description}
+                {/* Alto fijo = 2 líneas */}
+                <Text
+                  className="mb-1 h-10 text-base font-extrabold leading-5 tracking-tight text-negro"
+                  numberOfLines={2}
+                >
+                  {event.title}
                 </Text>
-              ) : (
-                <View className="mb-4" />
-              )}
 
-              <TouchableOpacity
-                onPress={() => {
-                  setSelectedEvent(event);
-                  setIsModalVisible(true);
-                }}
-                activeOpacity={0.85}
-                className="h-12 flex-row items-center justify-center rounded-full bg-negro"
-              >
-                <Text className="mr-2 text-sm font-bold text-blanco">Reservar lugar</Text>
-                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
-              </TouchableOpacity>
+                {/* Alto fijo = 2 líneas, aunque no haya descripción */}
+                <Text className="h-8 text-xs leading-4 text-gris" numberOfLines={2}>
+                  {event.description ?? ''}
+                </Text>
+
+                {/* mt-auto lo deja siempre al fondo */}
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedEvent(event);
+                    setIsModalVisible(true);
+                  }}
+                  activeOpacity={0.85}
+                  className="mt-auto h-10 flex-row items-center justify-center rounded-full bg-negro"
+                  style={{ marginTop: 14 }}
+                >
+                  <Text className="mr-1.5 text-sm font-bold text-blanco">Reservar lugar</Text>
+                  <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        ))}
+          ))}
+        </View>
       </ScrollView>
 
       <EventRegisterModal

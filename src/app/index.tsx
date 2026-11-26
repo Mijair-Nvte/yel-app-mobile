@@ -1,6 +1,6 @@
 // src/app/index.tsx
 import React from 'react';
-import { View, Image as RNImage, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 
 const LOGO = require('../../assets/images/logo/Crealo_logo_blanco.png');
-const BACKGROUND = require('../../assets/images/bg/bghause1.jpg');
+const BACKGROUND = require('../../assets/images/bg/bienvenida-knn.webp');
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -19,70 +19,65 @@ export default function WelcomeScreen() {
     <View className="flex-1 bg-black">
       <StatusBar style="light" />
 
-      {/* Foto de fondo */}
-      <RNImage
+      {/* Foto de fondo: cover + anclada arriba para no cortar el rostro */}
+      <Image
         source={BACKGROUND}
-        style={[StyleSheet.absoluteFill, { opacity: 0.45 }]}
-        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        contentPosition="top"
+        transition={200}
       />
 
-      {/* Velo negro: oscuro arriba (logo), abre al centro y cierra abajo (texto y botones) */}
+      {/* Velo: ligero arriba (legibilidad del logo), libre al centro, negro sólido abajo */}
       <LinearGradient
-        colors={['rgba(0,0,0,0.75)', 'rgba(0,0,0,0.15)', 'rgba(0,0,0,0.85)', '#000000']}
-        locations={[0, 0.3, 0.62, 1]}
+        colors={['rgba(0,0,0,0.25)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.75)', '#000000']}
+        locations={[0, 0.25, 0.58, 0.8]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
 
-      <SafeAreaView className="flex-1 justify-between px-6 pt-6 pb-6">
-        {/* Logo: caja fija + contain = nunca se deforma ni se desborda */}
-        <View className="items-center pt-6">
+      <SafeAreaView className="flex-1 justify-between px-6 pb-6">
+        {/* Logo alineado a la izquierda */}
+        <View className="pt-8">
           <Image
             source={LOGO}
-            style={styles.logo}
+            style={isCompact ? styles.logoCompact : styles.logo}
             contentFit="contain"
+            contentPosition="left"
             accessibilityLabel="Créalo by KNN"
           />
         </View>
 
         <View>
-          {/* Eyebrow */}
-          <View className="mb-5 flex-row items-center">
-            <View className="mr-3 h-px w-8 bg-white/60" />
-            <Text className="text-xs font-bold uppercase tracking-[3px] text-white/70">
-              Cursos y eventos
-            </Text>
-          </View>
-
           {/* Titular */}
           <Text
             className={`font-black tracking-tight text-white ${
-              isCompact ? 'text-5xl leading-[52px]' : 'text-6xl leading-[64px]'
+              isCompact ? 'text-4xl leading-[42px]' : 'text-[44px] leading-[50px]'
             }`}
           >
-            Crecer con{'\n'}claridad.
+            Aprende. Conecta.{'\n'}Crece.
           </Text>
 
-          <Text className="mt-4 mb-10 text-lg font-medium text-white/70">
-            Antes de decidir, entiende.
+          <Text className="mt-4 mb-10 text-base leading-6 text-white/85">
+            Cursos y eventos para llevar tu marca al siguiente nivel.
           </Text>
 
           {/* Acciones */}
           <View className="gap-3">
             <Pressable
-              onPress={() => router.push('/register')}
+              onPress={() => router.push('/login')}
               accessibilityRole="button"
               className="h-14 items-center justify-center rounded-full bg-white active:opacity-80"
             >
-              <Text className="text-base font-bold text-black">Crear cuenta</Text>
+              <Text className="text-base font-bold text-black">Iniciar sesión</Text>
             </Pressable>
 
             <Pressable
-              onPress={() => router.push('/login')}
+              onPress={() => router.push('/register')}
               accessibilityRole="button"
-              className="h-14 items-center justify-center rounded-full border border-white/40 active:bg-white/10"
+              className="h-14 items-center justify-center rounded-full border-2 border-white active:bg-white/10"
             >
-              <Text className="text-base font-bold text-white">Ya tengo cuenta</Text>
+              <Text className="text-base font-bold text-white">Crear cuenta</Text>
             </Pressable>
           </View>
         </View>
@@ -92,9 +87,12 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
- 
   logo: {
-    width: 170,
-    height: 140,
+    width: 220,
+    height: 120,
+  },
+  logoCompact: {
+    width: 180,
+    height: 98,
   },
 });

@@ -101,11 +101,11 @@ export default function LoginScreen() {
           </View>
 
           {/* Títulos */}
-          <Text className="mb-2 text-3xl font-black tracking-tight text-negro">
+          <Text className="mb-2 text-4xl font-black tracking-tight text-negro">
             Inicia sesión
           </Text>
           <Text className="mb-8 text-base font-medium text-gris">
-            Accede a tus cursos y eventos.
+            Entra para ver tus cursos y eventos.
           </Text>
 
           {/* Error */}
@@ -116,21 +116,25 @@ export default function LoginScreen() {
           )}
 
           {/* Formulario */}
+          <Text className="mb-2 text font-bold text-negro">Correo electrónico</Text>
           <Input
-            placeholder="Correo electrónico"
+            placeholder="tu@correo.com"
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
             value={email}
             onChangeText={setEmail}
+            accessibilityLabel="Correo electrónico"
           />
 
+          <Text className="mb-2 text font-bold text-negro">Contraseña</Text>
           <Input
-            placeholder="Contraseña"
+            placeholder="••••••••"
             isPassword
             autoComplete="password"
             value={password}
             onChangeText={setPassword}
+            accessibilityLabel="Contraseña"
           />
 
           <TouchableOpacity

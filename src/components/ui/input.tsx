@@ -20,7 +20,7 @@ export function Input({ isPassword, className, onFocus, onBlur, style, ...props 
 
   return (
     <View
-      className={`mb-4 h-14 flex-row items-center rounded-full border bg-blanco px-5 ${
+      className={`mb-4 h-16 flex-row items-center rounded-xl border bg-blanco px-8 ${
         focused ? 'border-negro' : 'border-niebla'
       } ${className || ''}`}
     >

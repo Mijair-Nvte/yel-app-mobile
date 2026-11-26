@@ -48,19 +48,19 @@ export default function HomeScreen() {
             <Text className="text-base font-medium text-gris">
               {user?.profile?.first_name ? `Hola, ${user.profile.first_name}` : 'Hola'}
             </Text>
-            <Text className="mt-0.5 text-3xl font-black tracking-tight text-negro">
+            <Text className="mt-1 text-[28px] font-black leading-[34px] tracking-tight text-negro">
               ¿Qué aprendemos hoy?
             </Text>
           </View>
           <TouchableOpacity
             onPress={() => router.push('/profile')}
             accessibilityLabel="Ir a mi perfil"
-            className="h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-niebla bg-humo"
+            className="h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-humo"
           >
             {user?.profile?.avatar_url ? (
               <Image source={{ uri: user.profile.avatar_url }} className="h-full w-full" />
             ) : (
-              <Ionicons name="person" size={20} color="#000000" />
+              <Ionicons name="person-outline" size={24} color="#000000" />
             )}
           </TouchableOpacity>
         </View>
@@ -75,7 +75,7 @@ export default function HomeScreen() {
           }}
         />
 
-        {/* Continúa aprendiendo */}
+        {/* Curso destacado / Continúa aprendiendo */}
         <Text className="mb-4 text-xl font-extrabold tracking-tight text-negro">
           {ongoingCourse?.is_enrolled ? 'Continúa aprendiendo' : 'Curso destacado'}
         </Text>
@@ -86,10 +86,10 @@ export default function HomeScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => openCourse(ongoingCourse)}
-            className="mb-10 h-44 flex-row overflow-hidden rounded-[28px] bg-negro"
+            className="mb-10 h-[150px] flex-row overflow-hidden rounded-[28px] bg-negro"
           >
             {/* Portada */}
-            <View className="h-full w-2/5 bg-carbon">
+            <View className="h-full w-[37%] bg-carbon">
               {ongoingCourse.cover_url ? (
                 <Image
                   source={{ uri: ongoingCourse.cover_url }}
@@ -97,8 +97,10 @@ export default function HomeScreen() {
                   resizeMode="cover"
                 />
               ) : (
-                <View className="h-full w-full items-center justify-center">
-                  <Ionicons name="book-outline" size={28} color="rgba(255,255,255,0.4)" />
+                <View className="h-full w-full justify-end p-4">
+                  <Text className="text-lg font-black leading-tight text-blanco" numberOfLines={3}>
+                    {ongoingCourse.title}
+                  </Text>
                 </View>
               )}
             </View>
@@ -106,11 +108,11 @@ export default function HomeScreen() {
             {/* Información */}
             <View className="flex-1 justify-between p-5">
               <View>
-                <Text className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-blanco/50">
+                <Text className="mb-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#8FA486]">
                   {ongoingCourse.is_enrolled ? 'En curso' : 'Destacado'}
                 </Text>
                 <Text
-                  className="text-lg font-extrabold leading-tight tracking-tight text-blanco"
+                  className="text-base font-bold leading-snug tracking-tight text-blanco"
                   numberOfLines={2}
                 >
                   {ongoingCourse.title}
@@ -129,11 +131,11 @@ export default function HomeScreen() {
                 </View>
               )}
 
-              <View className="h-9 flex-row items-center self-start rounded-full bg-blanco px-4">
-                <Ionicons name="play" size={13} color="#000000" />
-                <Text className="ml-1.5 text-sm font-bold text-negro">
+              <View className="h-10 flex-row items-center self-start rounded-full bg-blanco px-5">
+                <Text className="mr-2 text-base font-bold text-negro">
                   {ongoingCourse.is_enrolled ? 'Reanudar' : 'Empezar'}
                 </Text>
+                <Ionicons name="play" size={16} color="#000000" />
               </View>
             </View>
           </TouchableOpacity>
@@ -145,8 +147,8 @@ export default function HomeScreen() {
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-xl font-extrabold tracking-tight text-negro">Recomendados</Text>
               <TouchableOpacity onPress={() => router.push('/courses')} className="flex-row items-center">
-                <Text className="text-sm font-semibold text-grafito">Ver todos</Text>
-                <Ionicons name="chevron-forward" size={14} color="#3A3A3A" />
+                <Text className="text-sm font-semibold text-negro">Ver todos</Text>
+                <Ionicons name="chevron-forward" size={14} color="#000000" />
               </TouchableOpacity>
             </View>
 
@@ -161,26 +163,28 @@ export default function HomeScreen() {
                   key={course.uid}
                   activeOpacity={0.9}
                   onPress={() => openCourse(course)}
-                  className="mr-4 w-64 overflow-hidden rounded-3xl border border-niebla bg-blanco"
+                  className="mr-4 w-48 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
                 >
                   {/* Portada */}
-                  <View className="h-36 bg-humo">
+                  <View className="h-28 bg-carbon">
                     {course.cover_url ? (
                       <Image source={{ uri: course.cover_url }} className="h-full w-full" resizeMode="cover" />
                     ) : (
-                      <View className="h-full w-full items-center justify-center">
-                        <Ionicons name="book-outline" size={28} color="#8C8C8C" />
+                      <View className="h-full w-full justify-end p-4">
+                        <Text className="text-base font-black text-blanco" numberOfLines={1}>
+                          {course.title}
+                        </Text>
                       </View>
                     )}
 
                     {/* Precio */}
                     <View
-                      className={`absolute left-3 top-3 rounded-full px-3 py-1 ${
+                      className={`absolute left-3 top-3 rounded-full px-3.5 py-1.5 ${
                         course.is_free ? 'bg-blanco' : 'bg-negro'
                       }`}
                     >
                       <Text
-                        className={`text-[11px] font-extrabold uppercase tracking-wider ${
+                        className={`text-[11px] font-extrabold uppercase tracking-[2px] ${
                           course.is_free ? 'text-negro' : 'text-blanco'
                         }`}
                       >
@@ -190,12 +194,13 @@ export default function HomeScreen() {
                   </View>
 
                   {/* Texto */}
-                  <View className="p-4">
-                    <Text className="mb-1 text-base font-extrabold tracking-tight text-negro" numberOfLines={1}>
+                  <View className="px-4 pb-4 pt-3">
+                    <Text className="mb-0.5 text-base font-bold tracking-tight text-negro" numberOfLines={1}>
                       {course.title}
                     </Text>
                     <Text className="text-sm font-medium text-gris" numberOfLines={1}>
-                      {course.modules_count} módulos · {course.is_free ? 'Gratis' : 'Premium'}
+                      {course.modules_count} {course.modules_count === 1 ? 'módulo' : 'módulos'} ·{' '}
+                      {course.is_free ? 'Gratis' : 'Premium'}
                     </Text>
                   </View>
                 </TouchableOpacity>
