@@ -1,9 +1,13 @@
 import { api } from '@/services/api';
 
+// 'course' = curso normal | 'class' = clases grabadas de sesiones en vivo
+export type CourseType = 'course' | 'class';
+
 export interface Course {
   uid: string;
   title: string;
   slug: string;
+  type: CourseType;
   description: string;
   cover_url: string | null;
   is_free?: boolean;
@@ -58,14 +62,18 @@ export interface CourseDetail {
 
 export const courseService = {
 
-  getCourses: async (companyUid: string): Promise<{ data: Course[] }> => {
-    const response = await api.get(`/academy/companies/${companyUid}/courses`);
+  // Sin `type` el backend devuelve cursos y clases juntos
+  getCourses: async (companyUid: string, type?: CourseType): Promise<{ data: Course[] }> => {
+    const response = await api.get(`/academy/companies/${companyUid}/courses`, {
+      params: type ? { type } : undefined,
+    });
     return response.data;
   },
 
-
-  getMyCourses: async (companyUid: string): Promise<{ data: Course[] }> => {
-    const response = await api.get(`/academy/companies/${companyUid}/my-courses`);
+  getMyCourses: async (companyUid: string, type?: CourseType): Promise<{ data: Course[] }> => {
+    const response = await api.get(`/academy/companies/${companyUid}/my-courses`, {
+      params: type ? { type } : undefined,
+    });
     return response.data;
   },
 

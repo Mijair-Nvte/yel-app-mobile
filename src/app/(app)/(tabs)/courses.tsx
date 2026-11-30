@@ -1,5 +1,5 @@
 // src/app/(app)/(tabs)/courses.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,40 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CourseCard } from '@/components/courses/CourseCard';
 import { useCourses } from '@/hooks/courses/useCourses';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
+import { CourseType } from '@/services/courses/course.service';
 
 const HORIZONTAL_PADDING = 24;
 const GRID_GAP = 12;
+
+// Textos que cambian según la sección (Cursos / Clases)
+const SECTION_COPY: Record<
+  CourseType,
+  { label: string; singular: string; mine: string; search: string; emptyMine: string; emptyExplore: string }
+> = {
+  course: {
+    label: 'Cursos',
+    singular: 'Curso',
+    mine: 'Mis cursos',
+    search: 'Buscar cursos...',
+    emptyMine: 'Aún no estás inscrito en ningún curso.',
+    emptyExplore: 'No se encontraron cursos.',
+  },
+  class: {
+    label: 'Clases',
+    singular: 'Clase',
+    mine: 'Mis clases',
+    search: 'Buscar clases...',
+    emptyMine: 'Aún no tienes clases.',
+    emptyExplore: 'No se encontraron clases.',
+  },
+};
+
+const isCourseType = (value: unknown): value is CourseType =>
+  value === 'course' || value === 'class';
 
 export default function CoursesScreen() {
   const router = useRouter();
@@ -27,10 +54,21 @@ export default function CoursesScreen() {
   // 2 columnas: ancho total - padding lateral - espacio entre columnas
   const itemWidth = (width - HORIZONTAL_PADDING * 2 - GRID_GAP) / 2;
 
+  // Permite abrir directo en Clases desde Home: /courses?section=class
+  const { section: sectionParam } = useLocalSearchParams<{ section?: string }>();
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [section, setSection] = useState<CourseType>(
+    isCourseType(sectionParam) ? sectionParam : 'course'
+  );
   const [tab, setTab] = useState<'explore' | 'enrolled'>('explore');
 
-  const { courses, isLoading, error, refetch } = useCourses(companyUid, tab);
+  useEffect(() => {
+    if (isCourseType(sectionParam)) setSection(sectionParam);
+  }, [sectionParam]);
+
+  const copy = SECTION_COPY[section];
+  const { courses, isLoading, error, refetch } = useCourses(companyUid, tab, section);
 
   const query = searchQuery.toLowerCase();
   const filteredCourses =
@@ -60,6 +98,32 @@ export default function CoursesScreen() {
           Encuentra tu camino y domina nuevas habilidades.
         </Text>
 
+        {/* Sección: Cursos | Clases */}
+        <View className="mb-4 flex-row" style={{ columnGap: 8 }}>
+          {(['course', 'class'] as const).map((value) => {
+            const isActive = section === value;
+            return (
+              <TouchableOpacity
+                key={value}
+                onPress={() => {
+                  setSection(value);
+                  setSearchQuery('');
+                }}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+                className={`h-10 items-center justify-center rounded-full border px-5 ${
+                  isActive ? 'border-negro bg-negro' : 'border-niebla bg-blanco'
+                }`}
+              >
+                <Text className={`text-sm font-bold ${isActive ? 'text-blanco' : 'text-grafito'}`}>
+                  {SECTION_COPY[value].label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         {/* Pestañas internas */}
         <View className="mb-4 flex-row rounded-full bg-humo p-1">
           {(['explore', 'enrolled'] as const).map((value) => {
@@ -72,7 +136,7 @@ export default function CoursesScreen() {
                 className={`h-14 flex-1 items-center justify-center rounded-full ${isActive ? 'bg-negro' : ''}`}
               >
                 <Text className={`text-sm font-bold ${isActive ? 'text-blanco' : 'text-grafito'}`}>
-                  {value === 'explore' ? 'Explorar' : 'Mis cursos'}
+                  {value === 'explore' ? 'Explorar' : copy.mine}
                 </Text>
               </TouchableOpacity>
             );
@@ -83,7 +147,7 @@ export default function CoursesScreen() {
         <View className="mb-6 h-12 flex-row items-center rounded-full border border-niebla bg-blanco px-4">
           <Ionicons name="search" size={18} color="#8C8C8C" style={{ marginRight: 10 }} />
           <TextInput
-            placeholder="Buscar cursos..."
+            placeholder={copy.search}
             placeholderTextColor="#8C8C8C"
             selectionColor="#000000"
             className="h-full flex-1 font-medium text-negro"
@@ -120,9 +184,7 @@ export default function CoursesScreen() {
               />
             </View>
             <Text className="text-center text-sm font-medium text-gris">
-              {tab === 'enrolled'
-                ? 'Aún no estás inscrito en ningún curso.'
-                : 'No se encontraron cursos.'}
+              {tab === 'enrolled' ? copy.emptyMine : copy.emptyExplore}
             </Text>
           </View>
         )}
@@ -133,7 +195,7 @@ export default function CoursesScreen() {
             <View key={item.uid} style={{ width: itemWidth }}>
               <CourseCard
                 title={item.title}
-                category="Curso"
+                category={copy.singular}
                 description={item.description}
                 coverUrl={item.cover_url ?? undefined}
                 isFree={item.is_free}

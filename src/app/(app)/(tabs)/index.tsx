@@ -12,11 +12,78 @@ import { EventCarousel } from '@/components/events/EventCarousel';
 import { EventRegisterModal } from '@/components/events/EventRegisterModal';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 
+// Tarjeta horizontal reutilizada en "Recomendados" y "Últimas clases"
+function CourseRailCard({ course, onPress }: { course: Course; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={onPress}
+      className="mr-4 w-48 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
+    >
+      {/* Portada */}
+      <View className="h-28 bg-carbon">
+        {course.cover_url ? (
+          <Image source={{ uri: course.cover_url }} className="h-full w-full" resizeMode="cover" />
+        ) : (
+          <View className="h-full w-full justify-end p-4">
+            <Text className="text-base font-black text-blanco" numberOfLines={1}>
+              {course.title}
+            </Text>
+          </View>
+        )}
+
+        {/* Precio */}
+        <View
+          className={`absolute left-3 top-3 rounded-full px-3.5 py-1.5 ${
+            course.is_free ? 'bg-blanco' : 'bg-negro'
+          }`}
+        >
+          <Text
+            className={`text-[11px] font-extrabold uppercase tracking-[2px] ${
+              course.is_free ? 'text-negro' : 'text-blanco'
+            }`}
+          >
+            {course.is_free ? 'Gratis' : `$${course.price}`}
+          </Text>
+        </View>
+      </View>
+
+      {/* Texto */}
+      <View className="px-4 pb-4 pt-3">
+        <Text className="mb-0.5 text-base font-bold tracking-tight text-negro" numberOfLines={1}>
+          {course.title}
+        </Text>
+        <Text className="text-sm font-medium text-gris" numberOfLines={1}>
+          {course.modules_count} {course.modules_count === 1 ? 'módulo' : 'módulos'} ·{' '}
+          {course.is_free ? 'Gratis' : 'Premium'}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+// Encabezado de sección con "Ver todos"
+function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => void }) {
+  return (
+    <View className="mb-4 flex-row items-center justify-between">
+      <Text className="text-xl font-extrabold tracking-tight text-negro">{title}</Text>
+      <TouchableOpacity onPress={onSeeAll} className="flex-row items-center">
+        <Text className="text-sm font-semibold text-negro">Ver todos</Text>
+        <Ionicons name="chevron-forward" size={14} color="#000000" />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const RAIL_LIMIT = 3;
+
 export default function HomeScreen() {
   const router = useRouter();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
-  const { courses, isLoading: coursesLoading } = useCourses(companyUid);
+  // Cursos y clases van por separado: el destacado y recomendados son solo cursos
+  const { courses, isLoading: coursesLoading } = useCourses(companyUid, 'explore', 'course');
+  const { courses: classes } = useCourses(companyUid, 'explore', 'class');
   const { user } = useProfile();
   const { events, isLoading: eventsLoading } = useEvents(companyUid);
 
@@ -24,7 +91,8 @@ export default function HomeScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const ongoingCourse = courses.find((c) => c.is_enrolled) ?? courses[0];
-  const newCourses = courses.filter((c) => c.uid !== ongoingCourse?.uid).slice(0, 3);
+  const newCourses = courses.filter((c) => c.uid !== ongoingCourse?.uid).slice(0, RAIL_LIMIT);
+  const latestClasses = classes.slice(0, RAIL_LIMIT);
   const progress = Math.min(Math.max(ongoingCourse?.progress_percentage ?? 0, 0), 100);
 
   // Inscrito → reproductor. No inscrito → detalle (necesita el slug)
@@ -143,15 +211,11 @@ export default function HomeScreen() {
 
         {/* Recomendados */}
         {newCourses.length > 0 && (
-          <>
-            <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-xl font-extrabold tracking-tight text-negro">Recomendados</Text>
-              <TouchableOpacity onPress={() => router.push('/courses')} className="flex-row items-center">
-                <Text className="text-sm font-semibold text-negro">Ver todos</Text>
-                <Ionicons name="chevron-forward" size={14} color="#000000" />
-              </TouchableOpacity>
-            </View>
-
+          <View className="mb-10">
+            <SectionHeader
+              title="Recomendados"
+              onSeeAll={() => router.push({ pathname: '/courses', params: { section: 'course' } })}
+            />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -159,54 +223,30 @@ export default function HomeScreen() {
               contentContainerStyle={{ paddingHorizontal: 24 }}
             >
               {newCourses.map((course) => (
-                <TouchableOpacity
-                  key={course.uid}
-                  activeOpacity={0.9}
-                  onPress={() => openCourse(course)}
-                  className="mr-4 w-48 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
-                >
-                  {/* Portada */}
-                  <View className="h-28 bg-carbon">
-                    {course.cover_url ? (
-                      <Image source={{ uri: course.cover_url }} className="h-full w-full" resizeMode="cover" />
-                    ) : (
-                      <View className="h-full w-full justify-end p-4">
-                        <Text className="text-base font-black text-blanco" numberOfLines={1}>
-                          {course.title}
-                        </Text>
-                      </View>
-                    )}
-
-                    {/* Precio */}
-                    <View
-                      className={`absolute left-3 top-3 rounded-full px-3.5 py-1.5 ${
-                        course.is_free ? 'bg-blanco' : 'bg-negro'
-                      }`}
-                    >
-                      <Text
-                        className={`text-[11px] font-extrabold uppercase tracking-[2px] ${
-                          course.is_free ? 'text-negro' : 'text-blanco'
-                        }`}
-                      >
-                        {course.is_free ? 'Gratis' : `$${course.price}`}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Texto */}
-                  <View className="px-4 pb-4 pt-3">
-                    <Text className="mb-0.5 text-base font-bold tracking-tight text-negro" numberOfLines={1}>
-                      {course.title}
-                    </Text>
-                    <Text className="text-sm font-medium text-gris" numberOfLines={1}>
-                      {course.modules_count} {course.modules_count === 1 ? 'módulo' : 'módulos'} ·{' '}
-                      {course.is_free ? 'Gratis' : 'Premium'}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                <CourseRailCard key={course.uid} course={course} onPress={() => openCourse(course)} />
               ))}
             </ScrollView>
-          </>
+          </View>
+        )}
+
+        {/* Últimas clases */}
+        {latestClasses.length > 0 && (
+          <View>
+            <SectionHeader
+              title="Últimas clases"
+              onSeeAll={() => router.push({ pathname: '/courses', params: { section: 'class' } })}
+            />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ marginHorizontal: -24 }}
+              contentContainerStyle={{ paddingHorizontal: 24 }}
+            >
+              {latestClasses.map((item) => (
+                <CourseRailCard key={item.uid} course={item} onPress={() => openCourse(item)} />
+              ))}
+            </ScrollView>
+          </View>
         )}
       </ScrollView>
 

@@ -1,41 +1,69 @@
 // src/hooks/courses/useCourses.ts
-import { useState, useEffect, useCallback } from 'react';
-import { courseService, Course } from '@/services/courses/course.service';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { isAxiosError } from 'axios';
+import { courseService, Course, CourseType } from '@/services/courses/course.service';
 
-export const useCourses = (companyUid: string, type: 'explore' | 'enrolled' = 'explore') => {
+type CoursesTab = 'explore' | 'enrolled';
+
+/**
+ * @param companyUid  Empresa (tenant)
+ * @param tab         'explore' = catálogo | 'enrolled' = mis cursos
+ * @param contentType 'course' | 'class'. Si se omite, trae ambos.
+ */
+export const useCourses = (
+  companyUid: string,
+  tab: CoursesTab = 'explore',
+  contentType?: CourseType
+) => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Evita que una respuesta vieja pise a la nueva al cambiar rápido de pestaña
+  const requestIdRef = useRef(0);
+
   const fetchCourses = useCallback(async () => {
     if (!companyUid) return;
-    
+
+    const requestId = ++requestIdRef.current;
+
     try {
       setIsLoading(true);
       setError(null);
-      
-      if (type === 'explore') {
-        // Llama al catálogo general
-        const response = await courseService.getCourses(companyUid);
-        setCourses(response.data);
+
+      let data: Course[];
+
+      if (tab === 'explore') {
+        const response = await courseService.getCourses(companyUid, contentType);
+        data = response.data;
       } else {
-        // Llama a los cursos del usuario (My Courses endpoint)
-        const response = await courseService.getMyCourses(companyUid);
-        // Mapeamos para asegurar variables visuales que no vienen en este endpoint
-        const myCoursesMapped = response.data.map(c => ({
+        const response = await courseService.getMyCourses(companyUid, contentType);
+        // Este endpoint no trae datos de compra; los completamos para la UI
+        data = response.data.map((c) => ({
           ...c,
           is_enrolled: true,
           is_free: c.is_free ?? true,
-          price: c.price ?? 0
+          price: c.price ?? 0,
         }));
-        setCourses(myCoursesMapped);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Error al cargar los cursos. Intenta de nuevo.');
+
+      if (requestId === requestIdRef.current) setCourses(data);
+    } catch (err: unknown) {
+      if (requestId !== requestIdRef.current) return;
+      const apiMessage = isAxiosError<{ message?: string }>(err)
+        ? err.response?.data?.message
+        : undefined;
+      setError(apiMessage || 'Error al cargar el contenido. Intenta de nuevo.');
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) setIsLoading(false);
     }
-  }, [companyUid, type]); 
+  }, [companyUid, tab, contentType]);
+
+  // Al cambiar de pestaña o tipo, limpiamos para mostrar el loader y no contenido del otro filtro
+  useEffect(() => {
+    setCourses([]);
+  }, [tab, contentType]);
+
   useEffect(() => {
     fetchCourses();
   }, [fetchCourses]);
