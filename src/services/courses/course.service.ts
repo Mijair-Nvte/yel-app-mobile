@@ -60,6 +60,15 @@ export interface CourseDetail {
   revenuecat_entitlement_id?: string;
 }
 
+/** Respuesta de POST /purchases/sync (el backend verifica en RevenueCat) */
+export interface PurchaseSyncResponse {
+  success: boolean;
+  /** UIDs de los cursos comprados a los que el usuario ya tiene acceso */
+  courses: string[];
+  /** Cuántos se inscribieron en esta llamada */
+  new_enrollments: number;
+}
+
 export const courseService = {
 
   // Sin `type` el backend devuelve cursos y clases juntos
@@ -87,7 +96,15 @@ export const courseService = {
     return response.data;
   },
 
-  // Inscripción gratuita
+  // Después de pagar o al "Restaurar compras": el backend consulta RevenueCat e inscribe
+  syncPurchases: async (companyUid: string): Promise<PurchaseSyncResponse> => {
+    const response = await api.post<PurchaseSyncResponse>(
+      `/academy/companies/${companyUid}/purchases/sync`
+    );
+    return response.data;
+  },
+
+  // Inscripción gratuita (solo cursos gratis; los de pago van por syncPurchases)
   enrollCourse: async (companyUid: string, courseUid: string) => {
     const response = await api.post(`/academy/companies/${companyUid}/courses/${courseUid}/enroll`);
     return response.data;

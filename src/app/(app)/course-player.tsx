@@ -16,8 +16,6 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { courseService, CourseDetail, Lesson } from '@/services/courses/course.service';
 
-const ACCENT = '#4F6B45';
-const ACCENT_SOFT = '#A8B89C';
 const VIDEO_GRADIENT = ['#111411', '#33402F', '#5A6B50'] as const;
 
 export default function CoursePlayerScreen() {
@@ -47,7 +45,7 @@ export default function CoursePlayerScreen() {
       }
     };
     fetchCourse();
-  }, [courseUid]);
+  }, [companyUid, courseUid]);
 
   // 2. Marcar / desmarcar lección como completada
   const handleToggleCompletion = async () => {

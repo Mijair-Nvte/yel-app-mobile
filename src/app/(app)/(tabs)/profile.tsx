@@ -7,11 +7,15 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useProfile } from '@/hooks/profile/useProfile';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { isPurchasesAvailable, restorePurchases } from '@/services/purchases/purchases';
+import { courseService } from '@/services/courses/course.service';
+import { openLegalDocument } from '@/constants/legal';
+
+const COMPANY_UID = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
 export default function ProfileScreen() {
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
-  const { user, isLoading, deleteAccount } = useProfile();
+  const { user, isLoading, isUpdating, deleteAccount } = useProfile();
   const [isRestoring, setIsRestoring] = useState(false);
 
   const handleLogout = async () => {
@@ -22,7 +26,7 @@ export default function ProfileScreen() {
   const handleDeleteAccount = () => {
     Alert.alert(
       'Eliminar cuenta',
-      'Esta acción es permanente. Se borrarán tu cuenta, tu progreso y tus inscripciones.',
+      'Esta acción es permanente: se borrarán tu cuenta y tus datos personales. Si compraste cursos, siguen ligados a tu cuenta de la tienda y podrás recuperarlos con "Restaurar compras" si vuelves a registrarte.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -33,6 +37,7 @@ export default function ProfileScreen() {
             if (success) {
               await logout();
               router.replace('/login');
+              Alert.alert('Cuenta eliminada', 'Tu cuenta y tus datos fueron eliminados.');
             }
           },
         },
@@ -49,14 +54,20 @@ export default function ProfileScreen() {
 
     try {
       setIsRestoring(true);
-      const restored = await restorePurchases();
 
-      if (restored.length === 0) {
-        Alert.alert('Sin compras', 'No encontramos compras asociadas a tu cuenta de Apple.');
+      // 1. La tienda (Apple/Google) sincroniza las compras con RevenueCat
+      await restorePurchases();
+
+      // 2. El backend verifica en RevenueCat e inscribe los cursos que falten
+      const sync = await courseService.syncPurchases(COMPANY_UID);
+      const total = sync.courses.length;
+
+      if (total === 0) {
+        Alert.alert('Sin compras', 'No encontramos cursos comprados con tu cuenta de la tienda.');
       } else {
         Alert.alert(
           'Compras restauradas',
-          `Recuperamos ${restored.length} ${restored.length === 1 ? 'compra' : 'compras'}. Tus cursos estarán disponibles en "Mis cursos".`
+          `Tienes acceso a ${total} ${total === 1 ? 'curso comprado' : 'cursos comprados'}. Los encuentras en Academia → Mis cursos.`
         );
       }
     } catch {
@@ -167,6 +178,38 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Legal */}
+        <Text className="mb-3 ml-1 text-[11px] font-bold uppercase tracking-widest text-gris">Legal</Text>
+        <View className="mb-8 overflow-hidden rounded-3xl border border-niebla bg-blanco">
+          <TouchableOpacity
+            onPress={() => openLegalDocument('terms')}
+            activeOpacity={0.7}
+            className="flex-row items-center justify-between border-b border-niebla px-5 py-4"
+          >
+            <View className="flex-row items-center">
+              <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-humo">
+                <Ionicons name="document-text-outline" size={18} color="#000000" />
+              </View>
+              <Text className="text-base font-semibold text-negro">Términos y condiciones</Text>
+            </View>
+            <Ionicons name="open-outline" size={17} color="#8C8C8C" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => openLegalDocument('privacy')}
+            activeOpacity={0.7}
+            className="flex-row items-center justify-between px-5 py-4"
+          >
+            <View className="flex-row items-center">
+              <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-humo">
+                <Ionicons name="shield-checkmark-outline" size={18} color="#000000" />
+              </View>
+              <Text className="text-base font-semibold text-negro">Política de privacidad</Text>
+            </View>
+            <Ionicons name="open-outline" size={17} color="#8C8C8C" />
+          </TouchableOpacity>
+        </View>
+
         {/* Cerrar sesión */}
         <TouchableOpacity
           onPress={handleLogout}
@@ -178,8 +221,15 @@ export default function ProfileScreen() {
         </TouchableOpacity>
 
         {/* Eliminar cuenta (requisito de Apple) */}
-        <TouchableOpacity onPress={handleDeleteAccount} className="items-center py-3">
-          <Text className="text-sm font-semibold text-red-600">Eliminar mi cuenta</Text>
+        <TouchableOpacity
+          onPress={handleDeleteAccount}
+          disabled={isUpdating}
+          className="flex-row items-center justify-center py-3"
+        >
+          {isUpdating && <ActivityIndicator size="small" color="#DC2626" style={{ marginRight: 8 }} />}
+          <Text className="text-sm font-semibold text-red-600">
+            {isUpdating ? 'Eliminando cuenta...' : 'Eliminar mi cuenta'}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </ScreenWrapper>

@@ -1,5 +1,5 @@
 // src/app/(app)/(tabs)/courses.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -63,9 +63,12 @@ export default function CoursesScreen() {
   );
   const [tab, setTab] = useState<'explore' | 'enrolled'>('explore');
 
-  useEffect(() => {
+  // Si llega un ?section= nuevo (ej. desde Home), lo aplicamos durante el render
+  const [prevSectionParam, setPrevSectionParam] = useState(sectionParam);
+  if (sectionParam !== prevSectionParam) {
+    setPrevSectionParam(sectionParam);
     if (isCourseType(sectionParam)) setSection(sectionParam);
-  }, [sectionParam]);
+  }
 
   const copy = SECTION_COPY[section];
   const { courses, isLoading, error, refetch } = useCourses(companyUid, tab, section);

@@ -5,6 +5,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCourseDetail } from '@/hooks/courses/useCourseDetail';
+import { isPurchasesAvailable } from '@/services/purchases/purchases';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { Button } from '@/components/ui/button';
 
@@ -13,7 +14,11 @@ export default function CourseDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
-  const { course, isLoading, isEnrolling, error, enroll } = useCourseDetail(companyUid, slug);
+  const { course, storePrice, isLoading, isEnrolling, error, enroll } = useCourseDetail(companyUid, slug);
+
+  // Precio que cobra la tienda. Solo en Expo Go/desarrollo usamos el del backend.
+  const priceLabel: string | null =
+    storePrice ?? (course && !isPurchasesAvailable() ? `$${course.price}` : null);
 
   const player = useVideoPlayer(course?.preview_url || null, (player) => {
     player.loop = false;
@@ -104,7 +109,7 @@ export default function CourseDetailScreen() {
                 course.is_free ? 'text-negro' : 'text-blanco'
               }`}
             >
-              {course.is_free ? 'Gratis' : `$${course.price}`}
+              {course.is_free ? 'Gratis' : priceLabel ?? 'Premium'}
             </Text>
           </View>
           <Text className="ml-3 text-xs font-semibold text-gris">
@@ -131,7 +136,9 @@ export default function CourseDetailScreen() {
                   ? 'Procesando...'
                   : course.is_free
                   ? 'Inscribirme gratis'
-                  : `Comprar por $${course.price}`
+                  : priceLabel
+                  ? `Comprar por ${priceLabel}`
+                  : 'Comprar'
               }
               variant="primary"
               isLoading={isEnrolling}

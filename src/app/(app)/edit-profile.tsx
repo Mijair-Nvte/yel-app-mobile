@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -29,8 +29,11 @@ export default function EditProfileScreen() {
   const [state, setState] = useState('');
   const [city, setCity] = useState('');
 
-  useEffect(() => {
-    if (user?.profile) {
+  // Cuando llegan (o cambian) los datos del perfil, llenamos el formulario durante el render
+  const [syncedUser, setSyncedUser] = useState<typeof user>(null);
+  if (user && user !== syncedUser) {
+    setSyncedUser(user);
+    if (user.profile) {
       setFirstName(user.profile.first_name || '');
       setLastName(user.profile.last_name || '');
       setPhone(user.profile.phone || '');
@@ -38,7 +41,7 @@ export default function EditProfileScreen() {
       setState(user.profile.state || '');
       setCity(user.profile.city || '');
     }
-  }, [user]);
+  }
 
   const handlePickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();

@@ -2,6 +2,7 @@
 import '../global.css';
 import { Stack, ThemeProvider, DefaultTheme, useRouter, useSegments, usePathname } from 'expo-router';
 import { View, ActivityIndicator } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { initPurchases } from '@/services/purchases/purchases';
@@ -18,7 +19,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     restoreSession();
-  }, []);
+  }, [restoreSession]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -32,18 +33,21 @@ export default function RootLayout() {
     } else if (isAuthenticated && (inAuthGroup || isRoot)) {
       router.replace('/(app)/(tabs)');
     }
-  }, [isAuthenticated, isLoading, segments, pathname]);
+  }, [isAuthenticated, isLoading, segments, pathname, router]);
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-tiza items-center justify-center">
-        <ActivityIndicator size="large" color="#E24A85" />
+      <View className="flex-1 items-center justify-center bg-blanco">
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color="#000000" />
       </View>
     );
   }
 
   return (
     <ThemeProvider value={DefaultTheme}>
+      {/* Íconos del status bar en negro en toda la app (fondo blanco) */}
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />

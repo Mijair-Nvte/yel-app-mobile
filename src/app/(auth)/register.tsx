@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Switch,
   StyleSheet,
   KeyboardAvoidingView,
   ScrollView,
@@ -16,6 +15,7 @@ import { Image } from 'expo-image';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useRegister } from '@/hooks/auth/useRegister';
+import { openLegalDocument } from '@/constants/legal';
 
 const LOGO: number = require('../../../assets/images/logo/Crealo_logo_negro.png');
 
@@ -37,6 +37,11 @@ export default function RegisterScreen() {
 
     if (password !== passwordConfirmation) {
       setError('Las contraseñas no coinciden.');
+      return;
+    }
+
+    if (!acceptTerms) {
+      setError('Debes aceptar los Términos y la Política de privacidad.');
       return;
     }
 
@@ -144,17 +149,40 @@ export default function RegisterScreen() {
             accessibilityLabel="Confirmar contraseña"
           />
 
-          {/* Aceptación */}
-          <View className="mb-8 mt-1 flex-row items-center px-1">
-            <Switch
-              value={acceptTerms}
-              onValueChange={setAcceptTerms}
-              trackColor={{ false: '#E5E5E5', true: '#000000' }}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#E5E5E5"
-            />
-            <Text className="ml-3 flex-1 text-sm font-medium text-grafito">
-              Acepto recibir correos de Créalo.
+          {/* Términos y privacidad (obligatorio) */}
+          <View className="mb-8 mt-1 flex-row items-start px-1">
+            <TouchableOpacity
+              onPress={() => setAcceptTerms((prev) => !prev)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: acceptTerms }}
+              accessibilityLabel="Acepto los Términos y condiciones y la Política de privacidad"
+              hitSlop={10}
+              activeOpacity={0.8}
+              className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${
+                acceptTerms ? 'border-negro bg-negro' : 'border-niebla bg-blanco'
+              }`}
+            >
+              {acceptTerms && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+            </TouchableOpacity>
+
+            <Text className="ml-3 flex-1 text-sm font-medium leading-5 text-grafito">
+              Acepto los{' '}
+              <Text
+                className="font-bold text-negro underline"
+                onPress={() => openLegalDocument('terms')}
+                accessibilityRole="link"
+              >
+                Términos y condiciones
+              </Text>{' '}
+              y la{' '}
+              <Text
+                className="font-bold text-negro underline"
+                onPress={() => openLegalDocument('privacy')}
+                accessibilityRole="link"
+              >
+                Política de privacidad
+              </Text>
+              .
             </Text>
           </View>
 

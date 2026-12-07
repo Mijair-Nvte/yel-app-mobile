@@ -60,9 +60,12 @@ export const useCourses = (
   }, [companyUid, tab, contentType]);
 
   // Al cambiar de pestaña o tipo, limpiamos para mostrar el loader y no contenido del otro filtro
-  useEffect(() => {
+  const filterKey = `${tab}:${contentType ?? 'all'}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
     setCourses([]);
-  }, [tab, contentType]);
+  }
 
   useEffect(() => {
     fetchCourses();

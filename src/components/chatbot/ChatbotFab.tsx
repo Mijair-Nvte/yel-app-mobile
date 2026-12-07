@@ -1,5 +1,5 @@
 // src/components/chatbot/ChatbotFab.tsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,10 +14,48 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChatbot, ChatMessage, CHAT_MAX_LENGTH } from '@/hooks/chatbot/useChatbot';
 
-const SUGGESTIONS = ['¿Qué clases hay?', 'Recomiéndame un curso', "Agendar Cita"];
+const SUGGESTIONS = ['Quiero comprar casa', 'Quiero refinanciar', 'Agendar cita'];
+
+// Detecta URLs en el texto del bot para hacerlas tocables (ej. link de agenda)
+const URL_REGEX = /(https?:\/\/[^\s]+)/g;
+
+const openLink = async (url: string): Promise<void> => {
+  await WebBrowser.openBrowserAsync(url, {
+    controlsColor: '#000000',
+    toolbarColor: '#FFFFFF',
+    dismissButtonStyle: 'close',
+    showTitle: true,
+  });
+};
+
+/** Separa el texto en partes normales y links tocables */
+function renderContent(content: string, isUser: boolean): React.ReactNode[] {
+  return content.split(URL_REGEX).map((part, index) => {
+    // Con un grupo de captura, los índices impares son las URLs
+    if (index % 2 === 0) return part;
+
+    // Quitamos puntuación pegada al final ("...yaestoylisto." → sin el punto)
+    const url = part.replace(/[.,;:!?)\]]+$/, '');
+    const trailing = part.slice(url.length);
+
+    return (
+      <React.Fragment key={`${url}-${index}`}>
+        <Text
+          onPress={() => openLink(url)}
+          accessibilityRole="link"
+          className={`font-bold underline ${isUser ? 'text-blanco' : 'text-negro'}`}
+        >
+          {url}
+        </Text>
+        {trailing}
+      </React.Fragment>
+    );
+  });
+}
 
 const FAB_SIZE = 52;
 
@@ -41,7 +79,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
           className={`font-medium ${isUser ? 'text-blanco' : 'text-negro'}`}
           style={{ fontSize: 15, lineHeight: 21 }}
         >
-          {message.content}
+          {renderContent(message.content, isUser)}
         </Text>
       </View>
     </View>
@@ -60,10 +98,10 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
   const { messages, isSending, error, remaining, limitReached, send, reset } =
     useChatbot(companyUid);
 
-  // Si cambia de pestaña con el chat abierto, lo cerramos
-  useEffect(() => {
-    if (!visible) setIsOpen(false);
-  }, [visible]);
+  // Si cambia de pestaña con el chat abierto, lo cerramos (durante el render, sin efecto)
+  if (!visible && isOpen) {
+    setIsOpen(false);
+  }
 
   const handleSend = (text: string) => {
     if (!text.trim() || isSending || limitReached) return;
@@ -132,7 +170,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
                 <Text className="text-xs font-medium text-gris">
                   {remaining !== null && remaining <= 10
                     ? `Te quedan ${remaining} mensajes hoy`
-                    : 'Respuestas breves sobre Créalo'}
+                    : 'Equipo de Kenneth Chavarría'}
                 </Text>
               </View>
               {messages.length > 0 && (
@@ -166,7 +204,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
               ListHeaderComponent={
                 <View className="mb-3 self-start rounded-[20px] rounded-bl-md bg-humo px-4 py-2.5">
                   <Text className="font-medium text-negro" style={{ fontSize: 15, lineHeight: 21 }}>
-                    Hola 👋 ¿En qué te ayudo?
+                    Hola 👋 ¿En qué te puedo orientar?
                   </Text>
                 </View>
               }

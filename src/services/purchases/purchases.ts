@@ -77,6 +77,21 @@ export const logoutPurchases = async (): Promise<void> => {
   }
 };
 
+/**
+ * Precio real de la tienda, ya formateado en la moneda del usuario (ej. "MX$199.99").
+ * Devuelve null en Expo Go, si no existe el producto o si falla: la UI usa el precio del backend.
+ */
+export const getProductPrice = async (productId: string): Promise<string | null> => {
+  if (!isPurchasesAvailable()) return null;
+  try {
+    const [product] = await Purchases.getProducts([productId], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
+    return product?.priceString ?? null;
+  } catch (e: unknown) {
+    console.warn('[Purchases] No se pudo obtener el precio:', e);
+    return null;
+  }
+};
+
 /** Compra única (non-consumable) de un curso por su ID de producto en la tienda. */
 export const purchaseProduct = async (productId: string): Promise<PurchaseResult> => {
   if (!isPurchasesAvailable()) {

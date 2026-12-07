@@ -1,5 +1,5 @@
 // src/components/events/EventRegisterModal.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, Modal, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
@@ -30,14 +30,17 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
   const [phone, setPhone] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
 
-  useEffect(() => {
+  // Al abrir el modal, precargamos los datos del usuario (durante el render, sin efecto)
+  const [wasVisible, setWasVisible] = useState(false);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) {
       setFirstName(initialData.firstName || '');
       setLastName(initialData.lastName || '');
       setEmail(initialData.email || '');
       setPhone(initialData.phone || '');
     }
-  }, [visible, initialData]);
+  }
 
   const handleSubmit = async () => {
     if (!event) return;

@@ -2,6 +2,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { profileService, UserAccountResponse, UserProfileData } from '@/services/profile/profile.service';
 import { Alert } from 'react-native';
+import { isAxiosError } from 'axios';
+
+const getErrorMessage = (err: unknown, fallback: string): string =>
+  isAxiosError<{ message?: string }>(err) ? err.response?.data?.message ?? fallback : fallback;
 
 export const useProfile = () => {
   const [user, setUser] = useState<UserAccountResponse | null>(null);
@@ -15,8 +19,8 @@ export const useProfile = () => {
       setError(null);
       const res = await profileService.getProfile();
       setUser(res.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Error al cargar el perfil.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Error al cargar el perfil.'));
     } finally {
       setIsLoading(false);
     }
@@ -39,8 +43,8 @@ export const useProfile = () => {
       }
       Alert.alert('Éxito', res.message || 'Perfil actualizado correctamente.');
       return true;
-    } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.message || 'No se pudo actualizar el perfil.');
+    } catch (err: unknown) {
+      Alert.alert('Error', getErrorMessage(err, 'No se pudo actualizar el perfil.'));
       return false;
     } finally {
       setIsUpdating(false);
@@ -58,42 +62,26 @@ export const useProfile = () => {
         });
       }
       Alert.alert('Éxito', 'Avatar actualizado correctamente.');
-    } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.message || 'No se pudo subir la imagen.');
+    } catch (err: unknown) {
+      Alert.alert('Error', getErrorMessage(err, 'No se pudo subir la imagen.'));
     } finally {
       setIsUpdating(false);
     }
   };
 
+  /** La confirmación la pide la pantalla; aquí solo se llama al backend. */
   const deleteAccount = async (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      Alert.alert(
-        'Eliminar cuenta',
-        '¿Estás seguro de que deseas eliminar tu cuenta? Esta acción es irreversible y perderás acceso a todos tus cursos y eventos.',
-        [
-          { text: 'Cancelar', style: 'cancel', onPress: () => resolve(false) },
-          {
-            text: 'Eliminar',
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                setIsUpdating(true);
-                const res = await profileService.deleteAccount();
-                Alert.alert('Cuenta eliminada', res.message || 'Tu cuenta ha sido eliminada correctamente.');
-                resolve(true); // Retorna true si fue exitoso
-              } catch (err: any) {
-                Alert.alert('Error', err.response?.data?.message || 'No se pudo eliminar la cuenta. Inténtalo de nuevo.');
-                resolve(false);
-              } finally {
-                setIsUpdating(false);
-              }
-            },
-          },
-        ]
-      );
-    });
+    try {
+      setIsUpdating(true);
+      await profileService.deleteAccount();
+      return true;
+    } catch (err: unknown) {
+      Alert.alert('Error', getErrorMessage(err, 'No se pudo eliminar la cuenta. Inténtalo de nuevo.'));
+      return false;
+    } finally {
+      setIsUpdating(false);
+    }
   };
-
 
   return {
     user,
