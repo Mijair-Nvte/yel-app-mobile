@@ -15,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { courseService, CourseDetail, Lesson } from '@/services/courses/course.service';
+import { formatDuration } from '@/utils/duration';
 
 const VIDEO_GRADIENT = ['#111411', '#33402F', '#5A6B50'] as const;
 
@@ -82,8 +83,6 @@ export default function CoursePlayerScreen() {
     player.loop = false;
     player.play();
   });
-
-  const formatDuration = (seconds: number) => `${Math.floor(seconds / 60)} min`;
 
   if (isLoading) {
     return (
@@ -222,9 +221,11 @@ export default function CoursePlayerScreen() {
                     >
                       {lesson.title}
                     </Text>
-                    <Text className={`mt-0.5 text-sm ${isPlaying ? 'text-blanco/60' : 'text-gris'}`}>
-                      {formatDuration(lesson.duration_seconds)}
-                    </Text>
+                    {lesson.duration_seconds ? (
+                      <Text className={`mt-0.5 text-sm ${isPlaying ? 'text-blanco/60' : 'text-gris'}`}>
+                        {formatDuration(lesson.duration_seconds)}
+                      </Text>
+                    ) : null}
                   </View>
                 </TouchableOpacity>
               );

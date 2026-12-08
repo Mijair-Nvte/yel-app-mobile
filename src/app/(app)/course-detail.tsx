@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCourseDetail } from '@/hooks/courses/useCourseDetail';
 import { isPurchasesAvailable } from '@/services/purchases/purchases';
+import { formatDuration } from '@/utils/duration';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { Button } from '@/components/ui/button';
 
@@ -25,9 +26,15 @@ export default function CourseDetailScreen() {
     player.pause();
   });
 
-  const formatDuration = (seconds: number) => `${Math.floor(seconds / 60)} min`;
-
   const totalLessons = course?.modules.reduce((acc, mod) => acc + mod.lessons.length, 0) ?? 0;
+
+  // Duración total del curso (suma de las lecciones que ya tienen duración)
+  const totalDuration = formatDuration(
+    course?.modules.reduce(
+      (acc, mod) => acc + mod.lessons.reduce((sum, lesson) => sum + (lesson.duration_seconds ?? 0), 0),
+      0
+    ) ?? 0
+  );
 
   if (isLoading) {
     return (
@@ -113,7 +120,9 @@ export default function CourseDetailScreen() {
             </Text>
           </View>
           <Text className="ml-3 text-xs font-semibold text-gris">
-            {course.modules.length} módulos · {totalLessons} lecciones
+            {course.modules.length} {course.modules.length === 1 ? 'módulo' : 'módulos'} · {totalLessons}{' '}
+            {totalLessons === 1 ? 'lección' : 'lecciones'}
+            {totalDuration ? ` · ${totalDuration}` : ''}
           </Text>
         </View>
 
@@ -206,7 +215,9 @@ export default function CourseDetailScreen() {
                     {lesson.title}
                   </Text>
                 </View>
-                <Text className="text-xs font-medium text-gris">{formatDuration(lesson.duration_seconds)}</Text>
+                {lesson.duration_seconds ? (
+                  <Text className="text-xs font-medium text-gris">{formatDuration(lesson.duration_seconds)}</Text>
+                ) : null}
               </TouchableOpacity>
             ))}
           </View>

@@ -30,7 +30,8 @@ export interface Resource {
 export interface Lesson {
   uid: string;
   title: string;
-  duration_seconds: number;
+  /** null si todavía no se ha calculado la duración del video */
+  duration_seconds: number | null;
   is_free_preview: boolean;
   video_url: string | null;
   can_watch: boolean;
