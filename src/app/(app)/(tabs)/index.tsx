@@ -76,6 +76,8 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
 }
 
 const RAIL_LIMIT = 3;
+// Proporción de las portadas (16:9) para que la imagen se vea completa, sin recortes
+const COVER_ASPECT_RATIO = 16 / 9;
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -154,10 +156,10 @@ export default function HomeScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => openCourse(ongoingCourse)}
-            className="mb-10 h-[150px] flex-row overflow-hidden rounded-[28px] bg-negro"
+            className="mb-10 overflow-hidden rounded-[28px] bg-negro"
           >
-            {/* Portada */}
-            <View className="h-full w-[37%] bg-carbon">
+            {/* Portada a ancho completo con su proporción original */}
+            <View className="w-full bg-carbon" style={{ aspectRatio: COVER_ASPECT_RATIO }}>
               {ongoingCourse.cover_url ? (
                 <Image
                   source={{ uri: ongoingCourse.cover_url }}
@@ -174,8 +176,8 @@ export default function HomeScreen() {
             </View>
 
             {/* Información */}
-            <View className="flex-1 justify-between p-5">
-              <View>
+            <View className="p-5">
+              <View className="mb-4">
                 <Text className="mb-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#8FA486]">
                   {ongoingCourse.is_enrolled ? 'En curso' : 'Destacado'}
                 </Text>
@@ -188,7 +190,7 @@ export default function HomeScreen() {
               </View>
 
               {ongoingCourse.is_enrolled && (
-                <View className="flex-row items-center">
+                <View className="mb-4 flex-row items-center">
                   <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-blanco/20">
                     <View
                       className="h-full rounded-full bg-blanco"

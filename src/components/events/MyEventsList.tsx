@@ -98,7 +98,7 @@ export const MyEventsList = ({ companyUid, searchQuery, onSelectEvent }: MyEvent
               </View>
             )}
 
-            <View className="absolute left-3 top-3 flex-row items-center rounded-full bg-negro px-3 py-1">
+            <View className="absolute bottom-3 right-3 flex-row items-center rounded-full bg-negro px-3 py-1">
               <Ionicons name="checkmark" size={12} color="#FFFFFF" />
               <Text className="ml-1 text-[11px] font-extrabold uppercase tracking-wider text-blanco">
                 Inscrito

@@ -20,6 +20,8 @@ interface EventCarouselProps {
 }
 
 const ACCENT = '#4F6B45';
+// Proporción de las portadas (16:9) para que la imagen se vea completa, sin recortes
+const COVER_ASPECT_RATIO = 16 / 9;
 const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
 // "30 NOV · 18:30" — sin depender de Intl para que se vea igual en iOS y Android
@@ -84,8 +86,8 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
             style={{ width: cardWidth }}
             className="mr-4 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
           >
-            {/* Portada */}
-            <View className="h-32 bg-carbon">
+            {/* Portada: misma proporción que la imagen para mostrarla completa */}
+            <View className="w-full bg-carbon" style={{ aspectRatio: COVER_ASPECT_RATIO }}>
               {event.cover_image_url ? (
                 <Image source={{ uri: event.cover_image_url }} className="h-full w-full" resizeMode="cover" />
               ) : (
@@ -96,8 +98,8 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
                 </View>
               )}
 
-              {/* Estado */}
-              <View className="absolute left-3 top-3 rounded-full bg-blanco px-3.5 py-1.5">
+              {/* Estado (esquina inferior derecha de la portada) */}
+              <View className="absolute bottom-3 right-3 rounded-full bg-blanco px-3.5 py-1.5">
                 <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-negro">
                   {event.status || 'Próximo'}
                 </Text>

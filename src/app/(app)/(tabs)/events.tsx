@@ -153,7 +153,7 @@ export default function EventsScreen() {
                   </View>
                 )}
 
-                <View className="absolute left-2.5 top-2.5 rounded-full bg-blanco px-3 py-1">
+                <View className="absolute bottom-2.5 right-2.5 rounded-full bg-blanco px-3 py-1">
                   <Text className="text-[10px] font-extrabold uppercase tracking-wider text-negro">
                     {event.status || 'Disponible'}
                   </Text>
