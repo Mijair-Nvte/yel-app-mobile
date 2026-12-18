@@ -72,12 +72,12 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="events"
+          name="community"
           options={{
-            title: 'Eventos',
+            title: 'Comunidad',
             tabBarIcon: ({ focused }) => (
               <Ionicons
-                name={focused ? 'calendar' : 'calendar-outline'}
+                name={focused ? 'people' : 'people-outline'}
                 size={22}
                 color={focused ? ACTIVE_COLOR : INACTIVE_COLOR}
               />
@@ -85,12 +85,12 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="blog"
+          name="events"
           options={{
-            title: 'Blog',
+            title: 'Eventos',
             tabBarIcon: ({ focused }) => (
               <Ionicons
-                name={focused ? 'newspaper' : 'newspaper-outline'}
+                name={focused ? 'calendar' : 'calendar-outline'}
                 size={22}
                 color={focused ? ACTIVE_COLOR : INACTIVE_COLOR}
               />

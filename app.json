@@ -10,9 +10,9 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.kennethch.crealo",
-        "icon": "./assets/images/icon.png",
+      "icon": "./assets/images/icon.png",
       "infoPlist": {
-         "CFBundleDisplayName": "Créalo by KCH",
+        "CFBundleDisplayName": "Créalo by KCH",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -49,7 +49,14 @@
         }
       ],
       "expo-asset",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Créalo usa el micrófono para grabar los audios que publicas en la Comunidad.",
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

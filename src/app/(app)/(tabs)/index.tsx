@@ -6,6 +6,9 @@ import { useRouter } from 'expo-router';
 import { useCourses } from '@/hooks/courses/useCourses';
 import { useProfile } from '@/hooks/profile/useProfile';
 import { useEvents } from '@/hooks/events/useEvents';
+import { useBlogPosts } from '@/hooks/blog/useBlogPosts';
+import { BlogPost } from '@/services/blog/blog.service';
+import { formatPostDate, openBlogPost } from '@/utils/blog';
 import { EventItem } from '@/services/events/event.service';
 import { Course } from '@/services/courses/course.service';
 import { EventCarousel } from '@/components/events/EventCarousel';
@@ -62,6 +65,33 @@ function CourseRailCard({ course, onPress }: { course: Course; onPress: () => vo
   );
 }
 
+// Artículo del blog
+function BlogRailCard({ post }: { post: BlogPost }) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={() => openBlogPost(post)}
+      className="mr-4 w-64 overflow-hidden rounded-[28px] border border-niebla bg-blanco"
+    >
+      <View className="h-32 items-center justify-center bg-humo">
+        {post.imageUrl ? (
+          <Image source={{ uri: post.imageUrl }} className="h-full w-full" resizeMode="cover" />
+        ) : (
+          <Ionicons name="newspaper-outline" size={28} color="#8C8C8C" />
+        )}
+      </View>
+      <View className="px-4 pb-4 pt-3">
+        <Text className="mb-1 text-base font-bold leading-5 tracking-tight text-negro" numberOfLines={2}>
+          {post.title}
+        </Text>
+        <Text className="text-sm font-medium text-gris" numberOfLines={1}>
+          {formatPostDate(post.date)}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 // Encabezado de sección con "Ver todos"
 function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => void }) {
   return (
@@ -76,6 +106,7 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
 }
 
 const RAIL_LIMIT = 3;
+const BLOG_LIMIT = 5;
 // Proporción de las portadas (16:9) para que la imagen se vea completa, sin recortes
 const COVER_ASPECT_RATIO = 16 / 9;
 
@@ -87,6 +118,8 @@ export default function HomeScreen() {
   const { courses, isLoading: coursesLoading } = useCourses(companyUid, 'explore', 'course');
   const { courses: classes } = useCourses(companyUid, 'explore', 'class');
   const { user } = useProfile();
+  // Si el blog no responde, la sección simplemente no aparece
+  const { posts } = useBlogPosts(BLOG_LIMIT);
   const { events, isLoading: eventsLoading } = useEvents(companyUid);
 
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
@@ -233,7 +266,7 @@ export default function HomeScreen() {
 
         {/* Últimas clases */}
         {latestClasses.length > 0 && (
-          <View>
+          <View className="mb-10">
             <SectionHeader
               title="Últimas clases"
               onSeeAll={() => router.push({ pathname: '/courses', params: { section: 'class' } })}
@@ -246,6 +279,23 @@ export default function HomeScreen() {
             >
               {latestClasses.map((item) => (
                 <CourseRailCard key={item.uid} course={item} onPress={() => openCourse(item)} />
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Blog */}
+        {posts.length > 0 && (
+          <View>
+            <SectionHeader title="Del blog" onSeeAll={() => router.push('/blog')} />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ marginHorizontal: -24 }}
+              contentContainerStyle={{ paddingHorizontal: 24 }}
+            >
+              {posts.map((post) => (
+                <BlogRailCard key={post.id} post={post} />
               ))}
             </ScrollView>
           </View>

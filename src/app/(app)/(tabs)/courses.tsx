@@ -8,6 +8,7 @@ import { ResourceFolderList } from '@/components/resources/ResourceFolderList';
 import { useCourses } from '@/hooks/courses/useCourses';
 import { useResources } from '@/hooks/resources/useResources';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
+import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { CourseType } from '@/services/courses/course.service';
 
 const COMPANY_UID = process.env.EXPO_PUBLIC_COMPANY_UID as string;
@@ -214,44 +215,14 @@ export default function CoursesScreen() {
 
         {/* Filtro: Todos | Mis cursos (solo cursos y clases) */}
         {section !== 'resources' && (
-          <View className="mb-5 flex-row rounded-full bg-humo p-1">
-            {(['explore', 'enrolled'] as const).map((value) => {
-              const isActive = filter === value;
-              return (
-                <TouchableOpacity
-                  key={value}
-                  onPress={() => setFilter(value)}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
-                  className={`h-10 flex-1 flex-row items-center justify-center rounded-full ${
-                    isActive ? 'bg-blanco' : ''
-                  }`}
-                  style={
-                    isActive
-                      ? {
-                          shadowColor: '#000000',
-                          shadowOpacity: 0.08,
-                          shadowRadius: 4,
-                          shadowOffset: { width: 0, height: 1 },
-                          elevation: 2,
-                        }
-                      : undefined
-                  }
-                >
-                  <Ionicons
-                    name={value === 'explore' ? 'grid-outline' : 'bookmark-outline'}
-                    size={15}
-                    color={isActive ? '#000000' : '#8C8C8C'}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text className={`text-sm ${isActive ? 'font-extrabold text-negro' : 'font-semibold text-gris'}`}>
-                    {value === 'explore' ? 'Todos' : copy.mine}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <SegmentedControl
+            segments={[
+              { value: 'explore', label: 'Todos', icon: 'grid-outline' },
+              { value: 'enrolled', label: copy.mine, icon: 'bookmark-outline' },
+            ]}
+            value={filter}
+            onChange={setFilter}
+          />
         )}
 
         {section === 'resources' ? (

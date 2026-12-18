@@ -1,39 +1,20 @@
-// src/app/(app)/(tabs)/blog.tsx
+// src/app/(app)/blog.tsx
 import React, { useCallback } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import * as WebBrowser from 'expo-web-browser';
+import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { useBlogPosts } from '@/hooks/blog/useBlogPosts';
 import { BlogPost } from '@/services/blog/blog.service';
-
-const formatDate = (dateString: string): string => {
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
-};
-
-const openPost = async (post: BlogPost): Promise<void> => {
-  try {
-    await WebBrowser.openBrowserAsync(post.url, {
-      controlsColor: '#000000',
-      toolbarColor: '#FFFFFF',
-      dismissButtonStyle: 'close',
-      enableBarCollapsing: true,
-      showTitle: true,
-    });
-  } catch {
-    Alert.alert('Error', 'No pudimos abrir el artículo. Intenta de nuevo.');
-  }
-};
+import { formatPostDate, openBlogPost } from '@/utils/blog';
 
 // Primer artículo: tarjeta grande
 function FeaturedPostCard({ post }: { post: BlogPost }) {
   return (
     <TouchableOpacity
       activeOpacity={0.9}
-      onPress={() => openPost(post)}
+      onPress={() => openBlogPost(post)}
       className="mb-8 overflow-hidden rounded-3xl border border-niebla bg-blanco"
     >
       <View className="h-52 bg-humo">
@@ -60,7 +41,7 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
       <View className="p-5">
         <Text className="mb-2 text-xs font-bold uppercase tracking-wide text-gris">
           {post.category ? `${post.category} · ` : ''}
-          {formatDate(post.date)}
+          {formatPostDate(post.date)}
         </Text>
         <Text className="mb-2 text-xl font-extrabold leading-tight tracking-tight text-negro" numberOfLines={3}>
           {post.title}
@@ -85,7 +66,7 @@ function PostRow({ post }: { post: BlogPost }) {
   return (
     <TouchableOpacity
       activeOpacity={0.85}
-      onPress={() => openPost(post)}
+      onPress={() => openBlogPost(post)}
       className="mb-5 flex-row items-center"
     >
       <View className="mr-4 h-24 w-24 overflow-hidden rounded-2xl bg-humo">
@@ -106,7 +87,7 @@ function PostRow({ post }: { post: BlogPost }) {
       <View className="flex-1">
         <Text className="mb-1 text-[11px] font-bold uppercase tracking-wide text-gris" numberOfLines={1}>
           {post.category ? `${post.category} · ` : ''}
-          {formatDate(post.date)}
+          {formatPostDate(post.date)}
         </Text>
         <Text className="mb-1 text-base font-extrabold leading-snug tracking-tight text-negro" numberOfLines={3}>
           {post.title}
@@ -126,10 +107,7 @@ export default function BlogScreen() {
   );
 
   const header = (
-    <View>
-      <Text className="mb-1 text-3xl font-black tracking-tight text-negro">Blog</Text>
-      <Text className="mb-6 text-base font-medium text-gris">Ideas y guías para crecer con claridad.</Text>
-    </View>
+    <Text className="mb-6 text-base font-medium text-gris">Ideas y guías para crecer con claridad.</Text>
   );
 
   const renderEmpty = () => {
@@ -177,6 +155,7 @@ export default function BlogScreen() {
 
   return (
     <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
+      <ScreenHeader title="Blog" />
       <FlatList
         data={posts}
         keyExtractor={(item) => String(item.id)}
