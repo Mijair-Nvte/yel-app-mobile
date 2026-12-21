@@ -8,6 +8,7 @@ import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { useResources } from '@/hooks/resources/useResources';
 import { ResourceDocument, ResourceFolder, resourceService } from '@/services/resources/resource.service';
 import { documentKind, documentTitle, folderSummary, formatFileSize } from '@/utils/resources';
+import { Brand } from '@/constants/theme';
 
 const COMPANY_UID = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
@@ -18,7 +19,7 @@ function FolderRow({ folder, onPress }: { folder: ResourceFolder; onPress: () =>
       activeOpacity={0.8}
       className="mb-3 flex-row items-center rounded-2xl border border-niebla bg-blanco p-4"
     >
-      <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-negro">
+      <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-primario">
         <Ionicons name="folder-open-outline" size={22} color="#FFFFFF" />
       </View>
       <View className="mr-2 flex-1">
@@ -64,7 +65,7 @@ function DocumentRow({
         </Text>
       </View>
       {isOpening ? (
-        <ActivityIndicator size="small" color="#000000" />
+        <ActivityIndicator size="small" color={Brand.primary} />
       ) : (
         <Ionicons name="open-outline" size={18} color="#8C8C8C" />
       )}
@@ -87,7 +88,7 @@ export default function ResourcesScreen() {
     try {
       const url = await resourceService.getDocumentUrl(COMPANY_UID, document.uid);
       await WebBrowser.openBrowserAsync(url, {
-        controlsColor: '#000000',
+        controlsColor: Brand.primary,
         toolbarColor: '#FFFFFF',
         dismissButtonStyle: 'close',
       });
@@ -99,7 +100,7 @@ export default function ResourcesScreen() {
   };
 
   const renderContent = () => {
-    if (isLoading) return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    if (isLoading) return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
 
     if (error) {
       return (
@@ -111,7 +112,7 @@ export default function ResourcesScreen() {
           <TouchableOpacity
             onPress={retry}
             activeOpacity={0.85}
-            className="h-11 items-center justify-center rounded-full bg-negro px-6"
+            className="h-11 items-center justify-center rounded-full bg-primario px-6"
           >
             <Text className="text-sm font-bold text-blanco">Reintentar</Text>
           </TouchableOpacity>
@@ -176,7 +177,7 @@ export default function ResourcesScreen() {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor="#000000" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={Brand.primary} />}
       >
         {renderContent()}
       </ScrollView>

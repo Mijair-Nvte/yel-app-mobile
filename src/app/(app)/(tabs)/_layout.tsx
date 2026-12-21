@@ -4,12 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatbotFab } from '@/components/chatbot/ChatbotFab';
+import { WhatsAppFab } from '@/components/chatbot/WhatsAppFab';
+import { Brand } from '@/constants/theme';
 
-const ACTIVE_COLOR = '#000000'; // negro
+const ACTIVE_COLOR = Brand.primary;
 const INACTIVE_COLOR = '#8C8C8C'; // gris
 
 // Altura aproximada de la barra de pestañas (sin el área segura)
 const TAB_BAR_HEIGHT = 56;
+
+// Alto del botón del asistente + separación, para apilar WhatsApp encima
+const CHATBOT_FAB_STACK = 52 + 12;
 
 // Pestañas donde se muestra el chatbot ('(tabs)' = Inicio)
 const CHATBOT_TABS = ['(tabs)', 'index', 'courses'];
@@ -112,6 +117,10 @@ export default function TabLayout() {
         />
       </Tabs>
 
+      <WhatsAppFab
+        visible={showChatbot}
+        bottomOffset={insets.bottom + TAB_BAR_HEIGHT + 16 + CHATBOT_FAB_STACK}
+      />
       <ChatbotFab visible={showChatbot} bottomOffset={insets.bottom + TAB_BAR_HEIGHT + 16} />
     </View>
   );

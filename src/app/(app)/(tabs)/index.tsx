@@ -14,6 +14,7 @@ import { Course } from '@/services/courses/course.service';
 import { EventCarousel } from '@/components/events/EventCarousel';
 import { EventRegisterModal } from '@/components/events/EventRegisterModal';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
+import { Brand } from '@/constants/theme';
 
 // Tarjeta horizontal reutilizada en "Recomendados" y "Últimas clases"
 function CourseRailCard({ course, onPress }: { course: Course; onPress: () => void }) {
@@ -38,7 +39,7 @@ function CourseRailCard({ course, onPress }: { course: Course; onPress: () => vo
         {/* Precio */}
         <View
           className={`absolute left-3 top-3 rounded-full px-3.5 py-1.5 ${
-            course.is_free ? 'bg-blanco' : 'bg-negro'
+            course.is_free ? 'bg-blanco' : 'bg-primario'
           }`}
         >
           <Text
@@ -98,8 +99,8 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
     <View className="mb-4 flex-row items-center justify-between">
       <Text className="text-xl font-extrabold tracking-tight text-negro">{title}</Text>
       <TouchableOpacity onPress={onSeeAll} className="flex-row items-center">
-        <Text className="text-sm font-semibold text-negro">Ver todos</Text>
-        <Ionicons name="chevron-forward" size={14} color="#000000" />
+        <Text className="text-sm font-semibold text-primario">Ver todos</Text>
+        <Ionicons name="chevron-forward" size={14} color={Brand.primary} />
       </TouchableOpacity>
     </View>
   );
@@ -184,12 +185,12 @@ export default function HomeScreen() {
         </Text>
 
         {coursesLoading ? (
-          <ActivityIndicator color="#000000" className="my-10" />
+          <ActivityIndicator color={Brand.primary} className="my-10" />
         ) : ongoingCourse ? (
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => openCourse(ongoingCourse)}
-            className="mb-10 overflow-hidden rounded-[28px] bg-negro"
+            className="mb-10 overflow-hidden rounded-[28px] bg-primario"
           >
             {/* Portada a ancho completo con su proporción original */}
             <View className="w-full bg-carbon" style={{ aspectRatio: COVER_ASPECT_RATIO }}>
@@ -211,7 +212,7 @@ export default function HomeScreen() {
             {/* Información */}
             <View className="p-5">
               <View className="mb-4">
-                <Text className="mb-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#8FA486]">
+                <Text className="mb-1.5 text-[11px] font-bold uppercase tracking-[3px] text-blanco/80">
                   {ongoingCourse.is_enrolled ? 'En curso' : 'Destacado'}
                 </Text>
                 <Text
@@ -235,10 +236,10 @@ export default function HomeScreen() {
               )}
 
               <View className="h-10 flex-row items-center self-start rounded-full bg-blanco px-5">
-                <Text className="mr-2 text-base font-bold text-negro">
+                <Text className="mr-2 text-base font-bold text-primario">
                   {ongoingCourse.is_enrolled ? 'Reanudar' : 'Empezar'}
                 </Text>
-                <Ionicons name="play" size={16} color="#000000" />
+                <Ionicons name="play" size={16} color={Brand.primary} />
               </View>
             </View>
           </TouchableOpacity>

@@ -19,6 +19,7 @@ import { useActiveAudio } from '@/store/useActiveAudio';
 import { getCommunityError } from '@/utils/community';
 import { AudioPlayer } from './AudioPlayer';
 import { VoiceRecorder } from './VoiceRecorder';
+import { Brand } from '@/constants/theme';
 
 // Deben coincidir con CommunityMediaService en el backend
 const MAX_PHOTOS = 10;
@@ -150,7 +151,7 @@ export function MessageBar({
                 disabled={isSending}
                 accessibilityLabel="Quitar foto"
                 hitSlop={8}
-                className="absolute right-0 top-0 h-6 w-6 items-center justify-center rounded-full bg-negro"
+                className="absolute right-0 top-0 h-6 w-6 items-center justify-center rounded-full bg-primario"
               >
                 <Ionicons name="close" size={14} color="#FFFFFF" />
               </TouchableOpacity>
@@ -212,7 +213,7 @@ export function MessageBar({
             onChangeText={setBody}
             placeholder={placeholder}
             placeholderTextColor="#8C8C8C"
-            selectionColor="#000000"
+            selectionColor={Brand.primary}
             accessibilityLabel={placeholder}
             multiline
             maxLength={maxLength}
@@ -225,7 +226,7 @@ export function MessageBar({
             onPress={send}
             disabled={!canSend}
             accessibilityLabel="Enviar"
-            className={`ml-2 h-11 w-11 items-center justify-center rounded-full ${canSend || isSending ? 'bg-negro' : 'bg-niebla'}`}
+            className={`ml-2 h-11 w-11 items-center justify-center rounded-full ${canSend || isSending ? 'bg-primario' : 'bg-niebla'}`}
           >
             {isSending ? (
               <ActivityIndicator size="small" color="#FFFFFF" />

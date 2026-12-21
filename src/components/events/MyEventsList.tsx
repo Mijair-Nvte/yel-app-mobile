@@ -4,6 +4,7 @@ import { View, Text, ActivityIndicator, Image, TouchableOpacity, ScrollView } fr
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import { eventService, EventItem } from '@/services/events/event.service';
+import { Brand } from '@/constants/theme';
 
 interface MyEventsListProps {
   companyUid: string;
@@ -53,7 +54,7 @@ export const MyEventsList = ({ companyUid, searchQuery, onSelectEvent }: MyEvent
   });
 
   if (isLoading) {
-    return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
   }
 
   if (error) {
@@ -98,7 +99,7 @@ export const MyEventsList = ({ companyUid, searchQuery, onSelectEvent }: MyEvent
               </View>
             )}
 
-            <View className="absolute bottom-3 right-3 flex-row items-center rounded-full bg-negro px-3 py-1">
+            <View className="absolute bottom-3 right-3 flex-row items-center rounded-full bg-primario px-3 py-1">
               <Ionicons name="checkmark" size={12} color="#FFFFFF" />
               <Text className="ml-1 text-[11px] font-extrabold uppercase tracking-wider text-blanco">
                 Inscrito
@@ -132,10 +133,10 @@ export const MyEventsList = ({ companyUid, searchQuery, onSelectEvent }: MyEvent
             <TouchableOpacity
               onPress={() => onSelectEvent(event)}
               activeOpacity={0.85}
-              className="h-12 flex-row items-center justify-center rounded-full border border-negro bg-blanco"
+              className="h-12 flex-row items-center justify-center rounded-full border border-primario bg-blanco"
             >
-              <Text className="mr-2 text-sm font-bold text-negro">Ver detalles y acceso</Text>
-              <Ionicons name="arrow-forward" size={16} color="#000000" />
+              <Text className="mr-2 text-sm font-bold text-primario">Ver detalles y acceso</Text>
+              <Ionicons name="arrow-forward" size={16} color={Brand.primary} />
             </TouchableOpacity>
           </View>
         </View>

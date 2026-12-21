@@ -9,6 +9,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import * as Linking from 'expo-linking';
 import { api } from '@/services/api';
 import { Resource } from '@/services/courses/course.service';
+import { Brand } from '@/constants/theme';
 
 export default function LessonDetailScreen() {
   const router = useRouter();
@@ -98,11 +99,11 @@ export default function LessonDetailScreen() {
             disabled={isToggling}
             activeOpacity={0.85}
             className={`mb-8 h-11 flex-row items-center justify-center self-start rounded-full px-5 ${
-              isCompleted ? 'bg-negro' : 'border border-niebla bg-blanco'
+              isCompleted ? 'bg-primario' : 'border border-niebla bg-blanco'
             }`}
           >
             {isToggling ? (
-              <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : '#000000'} />
+              <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : Brand.primary} />
             ) : (
               <>
                 <Ionicons

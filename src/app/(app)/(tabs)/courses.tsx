@@ -10,6 +10,7 @@ import { useResources } from '@/hooks/resources/useResources';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { CourseType } from '@/services/courses/course.service';
+import { Brand } from '@/constants/theme';
 
 const COMPANY_UID = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
@@ -63,7 +64,7 @@ function CourseSection({
   );
 
   if (isLoading && courses.length === 0) {
-    return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
   }
 
   if (error) {
@@ -153,7 +154,7 @@ export default function CoursesScreen() {
         keyboardShouldPersistTaps="handled"
         stickyHeaderIndices={[1]}
         refreshControl={
-          <RefreshControl refreshing={false} onRefresh={() => setReloadKey((k) => k + 1)} tintColor="#000000" />
+          <RefreshControl refreshing={false} onRefresh={() => setReloadKey((k) => k + 1)} tintColor={Brand.primary} />
         }
       >
         {/* Título y búsqueda */}
@@ -165,7 +166,7 @@ export default function CoursesScreen() {
                 autoFocus
                 placeholder={copy.search}
                 placeholderTextColor="#8C8C8C"
-                selectionColor="#000000"
+                selectionColor={Brand.primary}
                 className="h-full flex-1 font-medium text-negro"
                 style={{ fontSize: 15, paddingVertical: 0 }}
                 value={searchQuery}
@@ -203,9 +204,9 @@ export default function CoursesScreen() {
                 }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                className={`-mb-px flex-1 items-center border-b-2 pb-3 pt-2 ${isActive ? 'border-negro' : 'border-transparent'}`}
+                className={`-mb-px flex-1 items-center border-b-2 pb-3 pt-2 ${isActive ? 'border-primario' : 'border-transparent'}`}
               >
-                <Text className={`text-base ${isActive ? 'font-extrabold text-negro' : 'font-semibold text-gris'}`}>
+                <Text className={`text-base ${isActive ? 'font-extrabold text-primario' : 'font-semibold text-gris'}`}>
                   {label}
                 </Text>
               </TouchableOpacity>

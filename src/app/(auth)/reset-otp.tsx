@@ -47,7 +47,7 @@ export default function ResetOtpScreen() {
 
       <View className="mt-4 flex-1 px-6">
         {/* Icono */}
-        <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-negro">
+        <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-primario">
           <Ionicons name="mail-unread-outline" size={26} color="#FFFFFF" />
         </View>
 
@@ -75,7 +75,7 @@ export default function ResetOtpScreen() {
                 key={i}
                 className={`flex-1 items-center justify-center rounded-2xl border ${
                   isActive
-                    ? 'border-negro bg-blanco'
+                    ? 'border-primario bg-blanco'
                     : isFilled
                     ? 'border-niebla bg-humo'
                     : 'border-niebla bg-blanco'
@@ -108,7 +108,7 @@ export default function ResetOtpScreen() {
         <View className="mb-8 flex-row items-center justify-center">
           <Text className="text-sm font-medium text-gris">¿No lo recibiste? </Text>
           <TouchableOpacity onPress={handleResend} disabled={isLoading}>
-            <Text className={`text-sm font-bold underline ${isLoading ? 'text-gris' : 'text-negro'}`}>
+            <Text className={`text-sm font-bold underline ${isLoading ? 'text-gris' : 'text-primario'}`}>
               {isLoading ? 'Reenviando...' : 'Reenviar código'}
             </Text>
           </TouchableOpacity>

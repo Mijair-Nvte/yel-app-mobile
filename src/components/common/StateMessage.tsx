@@ -25,7 +25,7 @@ export function StateMessage({
         <TouchableOpacity
           onPress={onAction}
           activeOpacity={0.85}
-          className="mt-5 h-11 items-center justify-center rounded-full bg-negro px-6"
+          className="mt-5 h-11 items-center justify-center rounded-full bg-primario px-6"
         >
           <Text className="text-sm font-bold text-blanco">{actionLabel}</Text>
         </TouchableOpacity>

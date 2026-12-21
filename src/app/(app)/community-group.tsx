@@ -18,6 +18,7 @@ import { toggleLike, useContentActions } from '@/hooks/community/useContentActio
 import { CommunityComment, CommunityGroup, CommunityPost, LocalFile } from '@/services/community/community.service';
 import { useCommunityStore } from '@/store/useCommunityStore';
 import { membersLabel } from '@/utils/community';
+import { Brand } from '@/constants/theme';
 
 /** Lo que ve quien todavía no es miembro. */
 function GroupPreview({ group }: { group: CommunityGroup }) {
@@ -100,7 +101,7 @@ export default function CommunityGroupScreen() {
         />
       );
     }
-    if (!group) return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    if (!group) return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
     if (!isMember) return <GroupPreview group={group} />;
 
     return (
@@ -133,7 +134,7 @@ export default function CommunityGroupScreen() {
         )}
         ListEmptyComponent={
           feed.isLoading ? (
-            <ActivityIndicator size="large" color="#000000" className="mt-10" />
+            <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />
           ) : (
             <StateMessage
               icon="chatbubbles-outline"
@@ -145,13 +146,13 @@ export default function CommunityGroupScreen() {
             />
           )
         }
-        ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator color="#000000" className="my-6" /> : undefined}
+        ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator color={Brand.primary} className="my-6" /> : undefined}
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         onEndReached={feed.loadMore}
         onEndReachedThreshold={0.4}
-        refreshControl={<RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} tintColor="#000000" />}
+        refreshControl={<RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} tintColor={Brand.primary} />}
       />
     );
   };

@@ -9,6 +9,7 @@ import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { isPurchasesAvailable, restorePurchases } from '@/services/purchases/purchases';
 import { courseService } from '@/services/courses/course.service';
 import { openLegalDocument } from '@/constants/legal';
+import { Brand } from '@/constants/theme';
 
 const COMPANY_UID = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
@@ -81,7 +82,7 @@ export default function ProfileScreen() {
     return (
       <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#000000" />
+          <ActivityIndicator size="large" color={Brand.primary} />
         </View>
       </ScreenWrapper>
     );
@@ -99,14 +100,14 @@ export default function ProfileScreen() {
         <Text className="mb-6 text-4xl font-black tracking-tight text-negro">Perfil</Text>
 
         {/* Tarjeta de usuario */}
-        <View className="mb-8 flex-row items-center rounded-3xl bg-negro p-5">
+        <View className="mb-8 flex-row items-center rounded-3xl bg-primario p-5">
           {user?.profile?.avatar_url ? (
             <Image
               source={{ uri: user.profile.avatar_url }}
-              className="h-16 w-16 rounded-full bg-carbon"
+              className="h-16 w-16 rounded-full bg-blanco/20"
             />
           ) : (
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-carbon">
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-blanco/20">
               <Ionicons name="person" size={28} color="#FFFFFF" />
             </View>
           )}
@@ -114,7 +115,7 @@ export default function ProfileScreen() {
             <Text className="text-2xl font-extrabold tracking-tight text-blanco" numberOfLines={1}>
               {fullName}
             </Text>
-            <Text className="mt-0.5 text text-blanco/60" numberOfLines={1}>
+            <Text className="mt-0.5 text text-blanco/80" numberOfLines={1}>
               {user?.email}
             </Text>
           </View>
@@ -171,7 +172,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             {isRestoring ? (
-              <ActivityIndicator size="small" color="#000000" />
+              <ActivityIndicator size="small" color={Brand.primary} />
             ) : (
               <Ionicons name="chevron-forward" size={18} color="#8C8C8C" />
             )}

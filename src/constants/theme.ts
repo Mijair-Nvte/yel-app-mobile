@@ -7,6 +7,11 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/** Colores de marca para props de JS (íconos, spinners, tabs). Espejo de --color-primario en global.css. */
+export const Brand = {
+  primary: '#E83983',
+} as const;
+
 export const Colors = {
   light: {
     text: '#000000',

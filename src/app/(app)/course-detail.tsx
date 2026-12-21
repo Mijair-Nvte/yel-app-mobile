@@ -9,6 +9,7 @@ import { isPurchasesAvailable } from '@/services/purchases/purchases';
 import { formatDuration } from '@/utils/duration';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { Button } from '@/components/ui/button';
+import { Brand } from '@/constants/theme';
 
 export default function CourseDetailScreen() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function CourseDetailScreen() {
     return (
       <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#000000" />
+          <ActivityIndicator size="large" color={Brand.primary} />
         </View>
       </ScreenWrapper>
     );
@@ -58,7 +59,7 @@ export default function CourseDetailScreen() {
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
-            className="h-11 items-center justify-center rounded-full bg-negro px-6"
+            className="h-11 items-center justify-center rounded-full bg-primario px-6"
           >
             <Text className="text-sm font-bold text-blanco">Regresar</Text>
           </TouchableOpacity>
@@ -110,7 +111,7 @@ export default function CourseDetailScreen() {
 
         {/* Información */}
         <View className="mb-3 flex-row items-center">
-          <View className={`rounded-full px-3 py-1 ${course.is_free ? 'bg-humo' : 'bg-negro'}`}>
+          <View className={`rounded-full px-3 py-1 ${course.is_free ? 'bg-humo' : 'bg-primario'}`}>
             <Text
               className={`text-[11px] font-extrabold uppercase tracking-wider ${
                 course.is_free ? 'text-negro' : 'text-blanco'
@@ -199,7 +200,7 @@ export default function CourseDetailScreen() {
                 <View className="mr-3 flex-1 flex-row items-center">
                   <View
                     className={`mr-3 h-9 w-9 items-center justify-center rounded-full ${
-                      lesson.can_watch ? 'bg-negro' : 'bg-humo'
+                      lesson.can_watch ? 'bg-primario' : 'bg-humo'
                     }`}
                   >
                     <Ionicons

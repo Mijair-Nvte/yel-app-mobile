@@ -27,7 +27,7 @@ export function CommunityAvatar({
 }) {
   return (
     <View
-      className="items-center justify-center overflow-hidden bg-negro"
+      className="items-center justify-center overflow-hidden bg-primario"
       style={{ width: size, height: size, borderRadius: size / 2 }}
     >
       {url ? (

@@ -2,6 +2,7 @@
 import { Alert } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { BlogPost } from '@/services/blog/blog.service';
+import { Brand } from '@/constants/theme';
 
 export const formatPostDate = (dateString: string): string => {
   const date = new Date(dateString);
@@ -13,7 +14,7 @@ export const formatPostDate = (dateString: string): string => {
 export const openBlogPost = async (post: BlogPost): Promise<void> => {
   try {
     await WebBrowser.openBrowserAsync(post.url, {
-      controlsColor: '#000000',
+      controlsColor: Brand.primary,
       toolbarColor: '#FFFFFF',
       dismissButtonStyle: 'close',
       enableBarCollapsing: true,

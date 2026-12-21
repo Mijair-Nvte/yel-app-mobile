@@ -14,7 +14,7 @@ export function AuthorName({ author, time }: { author: CommunityAuthor; time?: s
         {author.name}
       </Text>
       {role && (
-        <View className="ml-1.5 rounded-full bg-negro px-2 py-0.5">
+        <View className="ml-1.5 rounded-full bg-primario px-2 py-0.5">
           <Text className="text-[10px] font-bold text-blanco">{role}</Text>
         </View>
       )}

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { initPurchases } from '@/services/purchases/purchases';
+import { Brand } from '@/constants/theme';
 
 // Fuera del componente: se configura una vez y ANTES de restoreSession (que hace logIn)
 initPurchases();
@@ -39,7 +40,7 @@ export default function RootLayout() {
     return (
       <View className="flex-1 items-center justify-center bg-blanco">
         <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#000000" />
+        <ActivityIndicator size="large" color={Brand.primary} />
       </View>
     );
   }

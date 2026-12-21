@@ -22,7 +22,7 @@ export interface ResourceContent {
 }
 
 export const resourceService = {
-  // Carpetas compartidas con Créalo
+  // Carpetas compartidas con YEL Academy
   getSharedFolders: async (companyUid: string): Promise<ResourceFolder[]> => {
     const response = await api.get<{ data: ResourceFolder[] }>(`/academy/companies/${companyUid}/resources`);
     return response.data.data;

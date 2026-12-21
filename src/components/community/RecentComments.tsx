@@ -60,7 +60,7 @@ export function RecentComments({
       {hasMore && (
         <TouchableOpacity onPress={onOpen} activeOpacity={0.7} className="h-11 justify-center pl-16">
           <Branch height={AVATAR_CENTER} />
-          <Text className="text-sm font-bold text-negro">Ver más comentarios</Text>
+          <Text className="text-sm font-bold text-primario">Ver más comentarios</Text>
         </TouchableOpacity>
       )}
     </View>

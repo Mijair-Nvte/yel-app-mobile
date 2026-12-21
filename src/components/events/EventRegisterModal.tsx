@@ -56,8 +56,8 @@ export const EventRegisterModal: React.FC<EventRegisterModalProps> = ({
         last_name: lastName || undefined,
         email,
         phone: phone || undefined,
-        source: 'App Móvil Créalo',
-        utm_source: 'app_crealo',
+        source: 'App Móvil YEL Academy',
+        utm_source: 'app_yel_academy',
         utm_medium: 'mobile_app',
         utm_campaign: 'home_events_carousel',
       };

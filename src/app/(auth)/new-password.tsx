@@ -53,7 +53,7 @@ export default function NewPasswordScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* Icono */}
-          <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-negro">
+          <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-primario">
             <Ionicons name="lock-closed-outline" size={26} color="#FFFFFF" />
           </View>
 

@@ -34,7 +34,7 @@ export default function VerifyRegisterScreen() {
     if (result.success) {
       await setSession(result.data.user, result.data.token);
 
-      Alert.alert('¡Cuenta verificada!', 'Bienvenido a Créalo.', [
+      Alert.alert('¡Cuenta verificada!', 'Te damos la bienvenida a YEL Academy.', [
         { text: 'Entrar', onPress: () => router.replace('/(app)/(tabs)') },
       ]);
     }
@@ -57,7 +57,7 @@ export default function VerifyRegisterScreen() {
 
       <View className="mt-4 flex-1 px-6">
         {/* Icono */}
-        <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-negro">
+        <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-primario">
           <Ionicons name="mail-open-outline" size={26} color="#FFFFFF" />
         </View>
 
@@ -91,7 +91,7 @@ export default function VerifyRegisterScreen() {
                 key={i}
                 className={`flex-1 items-center justify-center rounded-2xl border ${
                   isActive
-                    ? 'border-negro bg-blanco'
+                    ? 'border-primario bg-blanco'
                     : isFilled
                     ? 'border-niebla bg-humo'
                     : 'border-niebla bg-blanco'

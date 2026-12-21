@@ -44,7 +44,7 @@ export function CourseListItem({
         {showProgress ? (
           <View className="mt-2 flex-row items-center">
             <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-niebla">
-              <View className="h-full rounded-full bg-negro" style={{ width: `${progress}%` as const }} />
+              <View className="h-full rounded-full bg-primario" style={{ width: `${progress}%` as const }} />
             </View>
             <Text className="ml-2 text-xs font-bold text-negro">{Math.round(progress)}%</Text>
           </View>

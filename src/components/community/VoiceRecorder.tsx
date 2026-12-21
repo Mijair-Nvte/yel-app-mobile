@@ -128,7 +128,7 @@ export function VoiceRecorder({
         // Un toque accidental no deja una grabación vacía
         disabled={seconds < 1}
         accessibilityLabel="Terminar grabación"
-        className={`h-11 w-11 items-center justify-center rounded-full ${seconds < 1 ? 'bg-niebla' : 'bg-negro'}`}
+        className={`h-11 w-11 items-center justify-center rounded-full ${seconds < 1 ? 'bg-niebla' : 'bg-primario'}`}
       >
         <Ionicons name="checkmark" size={22} color="#FFFFFF" />
       </TouchableOpacity>

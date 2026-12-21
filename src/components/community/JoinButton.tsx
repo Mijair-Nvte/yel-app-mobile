@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMembership } from '@/hooks/community/useCommunityGroups';
 import { CommunityGroup } from '@/services/community/community.service';
 import { ActionSheet } from './ActionSheet';
+import { Brand } from '@/constants/theme';
 
 /** Unirme · Solicitar · Solicitud enviada (tocar para cancelarla) · Abrir */
 export function JoinButton({
@@ -46,11 +47,11 @@ export function JoinButton({
         activeOpacity={0.85}
         accessibilityLabel={`${label}: ${group.name}`}
         className={`flex-row items-center justify-center rounded-full ${size === 'large' ? 'h-12' : 'h-10'} ${
-          isSolid ? 'bg-negro' : 'bg-humo'
+          isSolid ? 'bg-primario' : 'bg-humo'
         }`}
       >
         {isWorking ? (
-          <ActivityIndicator size="small" color={isSolid ? '#FFFFFF' : '#000000'} />
+          <ActivityIndicator size="small" color={isSolid ? '#FFFFFF' : Brand.primary} />
         ) : (
           <>
             {isPending && <Ionicons name="checkmark" size={14} color="#000000" style={{ marginRight: 4 }} />}

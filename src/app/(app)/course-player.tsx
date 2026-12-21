@@ -16,6 +16,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { courseService, CourseDetail, Lesson } from '@/services/courses/course.service';
 import { formatDuration } from '@/utils/duration';
+import { Brand } from '@/constants/theme';
 
 const VIDEO_GRADIENT = ['#111411', '#33402F', '#5A6B50'] as const;
 
@@ -88,7 +89,7 @@ export default function CoursePlayerScreen() {
     return (
       <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#000000" />
+          <ActivityIndicator size="large" color={Brand.primary} />
         </View>
       </ScreenWrapper>
     );
@@ -156,16 +157,16 @@ export default function CoursePlayerScreen() {
           activeOpacity={0.85}
           accessibilityRole="button"
           className={`mb-8 h-14 w-full flex-row items-center justify-center rounded-full ${
-            isCompleted ? 'bg-negro' : 'border-2 border-negro bg-blanco'
+            isCompleted ? 'bg-primario' : 'border-2 border-primario bg-blanco'
           }`}
         >
           {isToggling ? (
-            <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : '#000000'} />
+            <ActivityIndicator size="small" color={isCompleted ? '#FFFFFF' : Brand.primary} />
           ) : (
             <>
               {isCompleted && <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />}
               <Text
-                className={`text-base font-bold ${isCompleted ? 'ml-2 text-blanco' : 'text-negro'}`}
+                className={`text-base font-bold ${isCompleted ? 'ml-2 text-blanco' : 'text-primario'}`}
               >
                 {isCompleted ? 'Completada' : 'Marcar como vista'}
               </Text>
@@ -195,17 +196,17 @@ export default function CoursePlayerScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isPlaying }}
                   className={`mb-2.5 flex-row items-center rounded-3xl px-4 py-4 ${
-                    isPlaying ? 'bg-negro' : 'bg-humo'
+                    isPlaying ? 'bg-primario' : 'bg-humo'
                   }`}
                 >
                   {/* Estado */}
                   <View
                     className={`h-10 w-10 items-center justify-center rounded-full ${
-                      isPlaying ? 'bg-[#A8B89C]' : lesson.is_completed ? 'bg-negro' : 'bg-blanco'
+                      isPlaying ? 'bg-blanco' : lesson.is_completed ? 'bg-primario' : 'bg-blanco'
                     }`}
                   >
                     {isPlaying ? (
-                      <Ionicons name="play" size={16} color="#000000" style={{ marginLeft: 2 }} />
+                      <Ionicons name="play" size={16} color={Brand.primary} style={{ marginLeft: 2 }} />
                     ) : lesson.is_completed ? (
                       <Ionicons name="checkmark" size={18} color="#FFFFFF" />
                     ) : (
@@ -222,7 +223,7 @@ export default function CoursePlayerScreen() {
                       {lesson.title}
                     </Text>
                     {lesson.duration_seconds ? (
-                      <Text className={`mt-0.5 text-sm ${isPlaying ? 'text-blanco/60' : 'text-gris'}`}>
+                      <Text className={`mt-0.5 text-sm ${isPlaying ? 'text-blanco/80' : 'text-gris'}`}>
                         {formatDuration(lesson.duration_seconds)}
                       </Text>
                     ) : null}

@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { EventItem } from '@/services/events/event.service';
+import { Brand } from '@/constants/theme';
 
 interface EventCarouselProps {
   events: EventItem[];
@@ -43,15 +44,15 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
       <Text className="text-xl font-extrabold tracking-tight text-negro">Próximos eventos</Text>
       {showSeeAll && (
         <TouchableOpacity onPress={() => router.push('/events')} className="flex-row items-center">
-          <Text className="text-sm font-semibold text-negro">Ver todos</Text>
-          <Ionicons name="chevron-forward" size={14} color="#000000" />
+          <Text className="text-sm font-semibold text-primario">Ver todos</Text>
+          <Ionicons name="chevron-forward" size={14} color={Brand.primary} />
         </TouchableOpacity>
       )}
     </View>
   );
 
   if (isLoading) {
-    return <ActivityIndicator color="#000000" className="my-6" />;
+    return <ActivityIndicator color={Brand.primary} className="my-6" />;
   }
 
   if (events.length === 0) {
@@ -122,7 +123,7 @@ export const EventCarousel: React.FC<EventCarouselProps> = ({ events, isLoading,
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() => onRegisterPress(event)}
-                className="h-12 flex-row items-center justify-center rounded-full bg-negro"
+                className="h-12 flex-row items-center justify-center rounded-full bg-primario"
               >
                 <Text className="mr-2 text-base font-bold text-blanco">Reservar lugar</Text>
                 <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />

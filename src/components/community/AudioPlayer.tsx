@@ -131,7 +131,7 @@ function Controls({
         disabled={isLoading}
         activeOpacity={0.85}
         accessibilityLabel={isPlaying ? 'Pausar audio' : 'Reproducir audio'}
-        className="h-11 w-11 items-center justify-center rounded-full bg-negro"
+        className="h-11 w-11 items-center justify-center rounded-full bg-primario"
       >
         {isLoading ? (
           <ActivityIndicator size="small" color="#FFFFFF" />
@@ -165,7 +165,7 @@ function Controls({
         >
           {/* Sin toques: así la posición se mide siempre sobre la barra completa */}
           <View pointerEvents="none" className="h-1.5 overflow-hidden rounded-full bg-[#D4D4D4]">
-            <View className="h-full rounded-full bg-negro" style={{ width: `${progress * 100}%` }} />
+            <View className="h-full rounded-full bg-primario" style={{ width: `${progress * 100}%` }} />
           </View>
         </View>
         <Text className="text-xs font-semibold text-gris">

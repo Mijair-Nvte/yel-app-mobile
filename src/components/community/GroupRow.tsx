@@ -32,7 +32,7 @@ export function GroupRow({ group, onPress }: { group: CommunityGroup; onPress: (
         <Text className={`text-xs ${group.has_unread ? 'font-bold text-negro' : 'font-medium text-gris'}`}>
           {shortTime(group.last_post_at)}
         </Text>
-        <View className={`mt-2 h-2.5 w-2.5 rounded-full ${group.has_unread ? 'bg-negro' : ''}`} />
+        <View className={`mt-2 h-2.5 w-2.5 rounded-full ${group.has_unread ? 'bg-primario' : ''}`} />
       </View>
     </TouchableOpacity>
   );

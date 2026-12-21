@@ -6,6 +6,7 @@ module.exports = {
     extend: {
       colors: {
         // Marca
+        primario: 'rgb(var(--color-primario) / <alpha-value>)',
         negro: 'rgb(var(--color-negro) / <alpha-value>)',
         blanco: 'rgb(var(--color-blanco) / <alpha-value>)',
         // Neutros de interfaz

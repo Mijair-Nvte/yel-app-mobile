@@ -8,6 +8,7 @@ import { EventRegisterModal } from '@/components/events/EventRegisterModal';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { useProfile } from '@/hooks/profile/useProfile';
 import { EventItem } from '@/services/events/event.service';
+import { Brand } from '@/constants/theme';
 
 export default function MyEventsScreen() {
   const router = useRouter();
@@ -41,7 +42,7 @@ export default function MyEventsScreen() {
           <TextInput
             placeholder="Buscar en mis eventos..."
             placeholderTextColor="#8C8C8C"
-            selectionColor="#000000"
+            selectionColor={Brand.primary}
             className="h-full flex-1 font-medium text-negro"
             style={{ fontSize: 15, paddingVertical: 0 }}
             value={searchQuery}

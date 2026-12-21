@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Brand } from '@/constants/theme';
 
 interface Segment<T extends string> {
   value: T;
@@ -46,10 +47,10 @@ export function SegmentedControl<T extends string>({
             <Ionicons
               name={segment.icon}
               size={15}
-              color={isActive ? '#000000' : '#8C8C8C'}
+              color={isActive ? Brand.primary : '#8C8C8C'}
               style={{ marginRight: 6 }}
             />
-            <Text className={`text-sm ${isActive ? 'font-extrabold text-negro' : 'font-semibold text-gris'}`}>
+            <Text className={`text-sm ${isActive ? 'font-extrabold text-primario' : 'font-semibold text-gris'}`}>
               {segment.label}
             </Text>
           </TouchableOpacity>

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ResourceFolder } from '@/services/resources/resource.service';
 import { folderSummary } from '@/utils/resources';
+import { Brand } from '@/constants/theme';
 
 // Pestaña Recursos de Academia: carpetas compartidas con la app
 export function ResourceFolderList({
@@ -22,7 +23,7 @@ export function ResourceFolderList({
 }) {
   const router = useRouter();
 
-  if (isLoading) return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+  if (isLoading) return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
 
   if (error) {
     return (
@@ -31,7 +32,7 @@ export function ResourceFolderList({
         <TouchableOpacity
           onPress={onRetry}
           activeOpacity={0.85}
-          className="h-11 items-center justify-center rounded-full bg-negro px-6"
+          className="h-11 items-center justify-center rounded-full bg-primario px-6"
         >
           <Text className="text-sm font-bold text-blanco">Reintentar</Text>
         </TouchableOpacity>
@@ -63,7 +64,7 @@ export function ResourceFolderList({
           activeOpacity={0.8}
           className="mb-3 flex-row items-center rounded-2xl border border-niebla bg-blanco p-4"
         >
-          <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-negro">
+          <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-primario">
             <Ionicons name="folder-open-outline" size={22} color="#FFFFFF" />
           </View>
           <View className="mr-2 flex-1">

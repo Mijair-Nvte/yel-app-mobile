@@ -10,7 +10,10 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 
-  /* Créalo by KNN — Marca (formato R G B para soportar opacidad: bg-negro/50) */
+  /* YEL Academy — Marca (formato R G B para soportar opacidad: bg-primario/50).
+     Si cambias el primario, cambia también Brand.primary en src/constants/theme.ts
+     (íconos y spinners reciben el color por prop y no leen variables CSS). */
+  --color-primario: 232 57 131;  /* #E83983 */
   --color-negro: 0 0 0;          /* #000000 */
   --color-blanco: 255 255 255;   /* #FFFFFF */
 

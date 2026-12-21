@@ -8,6 +8,7 @@ import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { useBlogPosts } from '@/hooks/blog/useBlogPosts';
 import { BlogPost } from '@/services/blog/blog.service';
 import { formatPostDate, openBlogPost } from '@/utils/blog';
+import { Brand } from '@/constants/theme';
 
 // Primer artículo: tarjeta grande
 function FeaturedPostCard({ post }: { post: BlogPost }) {
@@ -31,7 +32,7 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
           </View>
         )}
 
-        <View className="absolute left-3 top-3 rounded-full bg-negro px-3 py-1">
+        <View className="absolute left-3 top-3 rounded-full bg-primario px-3 py-1">
           <Text className="text-[11px] font-extrabold uppercase tracking-wider text-blanco">
             Lo más reciente
           </Text>
@@ -53,8 +54,8 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
         ) : null}
 
         <View className="flex-row items-center">
-          <Text className="mr-1.5 text-sm font-bold text-negro">Leer artículo</Text>
-          <Ionicons name="arrow-forward" size={16} color="#000000" />
+          <Text className="mr-1.5 text-sm font-bold text-primario">Leer artículo</Text>
+          <Ionicons name="arrow-forward" size={16} color={Brand.primary} />
         </View>
       </View>
     </TouchableOpacity>
@@ -112,7 +113,7 @@ export default function BlogScreen() {
 
   const renderEmpty = () => {
     if (isLoading) {
-      return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+      return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
     }
 
     if (error) {
@@ -125,7 +126,7 @@ export default function BlogScreen() {
           <TouchableOpacity
             onPress={refresh}
             activeOpacity={0.85}
-            className="h-11 items-center justify-center rounded-full bg-negro px-6"
+            className="h-11 items-center justify-center rounded-full bg-primario px-6"
           >
             <Text className="text-sm font-bold text-blanco">Reintentar</Text>
           </TouchableOpacity>
@@ -145,7 +146,7 @@ export default function BlogScreen() {
 
   const renderFooter = () => {
     if (isLoadingMore) {
-      return <ActivityIndicator color="#000000" className="my-6" />;
+      return <ActivityIndicator color={Brand.primary} className="my-6" />;
     }
     if (posts.length > 0 && !hasMore) {
       return <Text className="my-6 text-center text-xs font-medium text-gris">Has llegado al final.</Text>;
@@ -167,7 +168,7 @@ export default function BlogScreen() {
         showsVerticalScrollIndicator={false}
         onEndReached={loadMore}
         onEndReachedThreshold={0.4}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor="#000000" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={Brand.primary} />}
       />
     </ScreenWrapper>
   );

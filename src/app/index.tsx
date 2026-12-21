@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 
-const LOGO = require('../../assets/images/logo/Crealo_logo_blanco.png');
+const LOGO = require('../../assets/images/logo/yel_academy_logo_reverso.png');
 const BACKGROUND = require('../../assets/images/bg/bienvenida-knn.webp');
 
 export default function WelcomeScreen() {
@@ -44,7 +44,7 @@ export default function WelcomeScreen() {
             style={isCompact ? styles.logoCompact : styles.logo}
             contentFit="contain"
             contentPosition="left"
-            accessibilityLabel="Créalo by KNN"
+            accessibilityLabel="YEL Academy"
           />
         </View>
 
@@ -67,9 +67,9 @@ export default function WelcomeScreen() {
             <Pressable
               onPress={() => router.push('/login')}
               accessibilityRole="button"
-              className="h-14 items-center justify-center rounded-full bg-white active:opacity-80"
+              className="h-14 items-center justify-center rounded-full bg-primario active:opacity-80"
             >
-              <Text className="text-base font-bold text-black">Iniciar sesión</Text>
+              <Text className="text-base font-bold text-blanco">Iniciar sesión</Text>
             </Pressable>
 
             <Pressable
@@ -88,11 +88,11 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   logo: {
-    width: 220,
-    height: 120,
+    width: 240,
+    height: 54,
   },
   logoCompact: {
-    width: 180,
-    height: 98,
+    width: 200,
+    height: 45,
   },
 });

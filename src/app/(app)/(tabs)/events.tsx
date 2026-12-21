@@ -18,6 +18,7 @@ import { useProfile } from '@/hooks/profile/useProfile';
 import { EventRegisterModal } from '@/components/events/EventRegisterModal';
 import { EventItem } from '@/services/events/event.service';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
+import { Brand } from '@/constants/theme';
 
 const HORIZONTAL_PADDING = 24;
 const GRID_GAP = 12;
@@ -66,7 +67,7 @@ export default function EventsScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor="#000000" />
+          <RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor={Brand.primary} />
         }
       >
         {/* Títulos */}
@@ -79,15 +80,15 @@ export default function EventsScreen() {
         <TouchableOpacity
           onPress={() => router.push('/my-events')}
           activeOpacity={0.9}
-          className="mb-4 flex-row items-center justify-between rounded-3xl bg-negro p-4"
+          className="mb-4 flex-row items-center justify-between rounded-3xl bg-primario p-4"
         >
           <View className="flex-row items-center">
-            <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-carbon">
+            <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-blanco/20">
               <Ionicons name="ticket-outline" size={20} color="#FFFFFF" />
             </View>
             <View>
               <Text className="text-base font-bold text-blanco">Mis eventos</Text>
-              <Text className="text-xs text-blanco/60">Eventos en los que estás inscrito</Text>
+              <Text className="text-xs text-blanco/80">Eventos en los que estás inscrito</Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
@@ -99,7 +100,7 @@ export default function EventsScreen() {
           <TextInput
             placeholder="Buscar eventos..."
             placeholderTextColor="#8C8C8C"
-            selectionColor="#000000"
+            selectionColor={Brand.primary}
             className="h-full flex-1 font-medium text-negro"
             style={{ fontSize: 15, paddingVertical: 0 }}
             value={searchQuery}
@@ -115,7 +116,7 @@ export default function EventsScreen() {
 
         {/* Estados */}
         {isLoading && events.length === 0 && (
-          <ActivityIndicator size="large" color="#000000" className="mt-10" />
+          <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />
         )}
 
         {error && (
@@ -192,7 +193,7 @@ export default function EventsScreen() {
                     setIsModalVisible(true);
                   }}
                   activeOpacity={0.85}
-                  className="mt-auto h-10 flex-row items-center justify-center rounded-full bg-negro"
+                  className="mt-auto h-10 flex-row items-center justify-center rounded-full bg-primario"
                   style={{ marginTop: 14 }}
                 >
                   <Text className="mr-1.5 text-sm font-bold text-blanco">Reservar lugar</Text>

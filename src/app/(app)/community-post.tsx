@@ -14,6 +14,7 @@ import { toggleLike, useContentActions } from '@/hooks/community/useContentActio
 import { CommunityComment } from '@/services/community/community.service';
 import { useCommunityStore } from '@/store/useCommunityStore';
 import { getCommunityError, repliesLabel } from '@/utils/community';
+import { Brand } from '@/constants/theme';
 
 interface ReplyTarget {
   parentUid: string;
@@ -117,7 +118,7 @@ export default function CommunityPostScreen() {
             className="h-9 flex-row items-center pl-16"
           >
             {loadingThread === comment.uid ? (
-              <ActivityIndicator size="small" color="#000000" />
+              <ActivityIndicator size="small" color={Brand.primary} />
             ) : (
               <Text className="text-xs font-bold text-negro">
                 {thread ? 'Ver más respuestas' : repliesLabel(comment.replies_count)}
@@ -140,7 +141,7 @@ export default function CommunityPostScreen() {
         />
       );
     }
-    if (!post) return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    if (!post) return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
 
     return (
       <FlatList
@@ -166,21 +167,21 @@ export default function CommunityPostScreen() {
         }
         ListEmptyComponent={
           detail.isLoading ? (
-            <ActivityIndicator color="#000000" className="mt-6" />
+            <ActivityIndicator color={Brand.primary} className="mt-6" />
           ) : (
             <Text className="mt-6 text-center text-sm font-medium text-gris">
               {canComment ? 'Sé la primera persona en comentar.' : 'Aún no hay comentarios.'}
             </Text>
           )
         }
-        ListFooterComponent={detail.isLoadingMore ? <ActivityIndicator color="#000000" className="my-4" /> : undefined}
+        ListFooterComponent={detail.isLoadingMore ? <ActivityIndicator color={Brand.primary} className="my-4" /> : undefined}
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         onEndReached={detail.loadMore}
         onEndReachedThreshold={0.4}
         refreshControl={
-          <RefreshControl refreshing={detail.isRefreshing} onRefresh={detail.refresh} tintColor="#000000" />
+          <RefreshControl refreshing={detail.isRefreshing} onRefresh={detail.refresh} tintColor={Brand.primary} />
         }
       />
     );

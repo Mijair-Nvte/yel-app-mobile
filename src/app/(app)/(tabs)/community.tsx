@@ -10,6 +10,7 @@ import { GroupCard } from '@/components/community/GroupCard';
 import { GroupRow } from '@/components/community/GroupRow';
 import { useCommunityGroups } from '@/hooks/community/useCommunityGroups';
 import { CommunityGroup } from '@/services/community/community.service';
+import { Brand } from '@/constants/theme';
 
 type Filter = 'all' | 'mine';
 
@@ -37,7 +38,7 @@ export default function CommunityScreen() {
   };
 
   const renderContent = () => {
-    if (isLoading) return <ActivityIndicator size="large" color="#000000" className="mt-10" />;
+    if (isLoading) return <ActivityIndicator size="large" color={Brand.primary} className="mt-10" />;
     if (error) {
       return <StateMessage icon="cloud-offline-outline" message={error} actionLabel="Reintentar" onAction={refresh} />;
     }
@@ -76,7 +77,7 @@ export default function CommunityScreen() {
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor="#000000" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={Brand.primary} />}
       >
         {/* Título y búsqueda */}
         <View className="mb-4 h-12 flex-row items-center">
@@ -87,7 +88,7 @@ export default function CommunityScreen() {
                 autoFocus
                 placeholder="Buscar grupos..."
                 placeholderTextColor="#8C8C8C"
-                selectionColor="#000000"
+                selectionColor={Brand.primary}
                 className="h-full flex-1 font-medium text-negro"
                 style={{ fontSize: 15, paddingVertical: 0 }}
                 value={searchQuery}

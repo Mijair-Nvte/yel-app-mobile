@@ -88,7 +88,7 @@ function GroupInfo({ group }: { group: CommunityGroup }) {
         <CommunityAvatar name={group.name} url={group.cover_url} size={96} cacheKey={stableKey(group.cover_url)} />
         <Text className="mt-4 text-center text-2xl font-black text-negro">{group.name}</Text>
         {role && (
-          <View className="mt-2 rounded-full bg-negro px-3 py-1">
+          <View className="mt-2 rounded-full bg-primario px-3 py-1">
             <Text className="text-xs font-bold text-blanco">{role}</Text>
           </View>
         )}

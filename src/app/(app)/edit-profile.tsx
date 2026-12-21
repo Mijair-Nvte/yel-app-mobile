@@ -17,6 +17,7 @@ import { useProfile } from '@/hooks/profile/useProfile';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Brand } from '@/constants/theme';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -80,7 +81,7 @@ export default function EditProfileScreen() {
     return (
       <ScreenWrapper statusBarStyle="dark" backgroundColor="#FFFFFF">
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#000000" />
+          <ActivityIndicator size="large" color={Brand.primary} />
         </View>
       </ScreenWrapper>
     );
@@ -126,7 +127,7 @@ export default function EditProfileScreen() {
                   <Ionicons name="person" size={44} color="#8C8C8C" />
                 </View>
               )}
-              <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-4 border-blanco bg-negro">
+              <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-4 border-blanco bg-primario">
                 <Ionicons name="camera" size={14} color="#FFFFFF" />
               </View>
             </TouchableOpacity>

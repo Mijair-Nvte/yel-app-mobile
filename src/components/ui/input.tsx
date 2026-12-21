@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, TextInputProps } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Brand } from '@/constants/theme';
 
 interface InputProps extends TextInputProps {
   isPassword?: boolean;
@@ -16,12 +17,12 @@ export function Input({ isPassword, className, onFocus, onBlur, style, ...props 
     ? 'mail-outline'
     : null;
 
-  const iconColor = focused ? '#000000' : '#8C8C8C';
+  const iconColor = focused ? Brand.primary : '#8C8C8C';
 
   return (
     <View
       className={`mb-4 h-16 flex-row items-center rounded-xl border bg-blanco px-8 ${
-        focused ? 'border-negro' : 'border-niebla'
+        focused ? 'border-primario' : 'border-niebla'
       } ${className || ''}`}
     >
       {leftIcon && (
@@ -40,8 +41,8 @@ export function Input({ isPassword, className, onFocus, onBlur, style, ...props 
           style,
         ]}
         placeholderTextColor="#8C8C8C"
-        selectionColor="#000000"
-        cursorColor="#000000"
+        selectionColor={Brand.primary}
+        cursorColor={Brand.primary}
         secureTextEntry={isPassword && !showPassword}
         onFocus={(e) => { setFocused(true); onFocus?.(e); }}
         onBlur={(e) => { setFocused(false); onBlur?.(e); }}

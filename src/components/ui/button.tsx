@@ -15,7 +15,7 @@ export function Button({ title, variant = 'primary', isLoading, className, style
     switch (variant) {
       case 'secondary': return 'bg-blanco';
       case 'disabled':
-      case 'primary': default: return 'bg-carbon shadow-lg shadow-carbon/20';
+      case 'primary': default: return 'bg-primario shadow-lg shadow-primario/20';
     }
   };
 

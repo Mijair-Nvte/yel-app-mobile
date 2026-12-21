@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { renderLinkedText } from '@/components/common/linkedText';
 import { useChatbot, ChatMessage, CHAT_MAX_LENGTH } from '@/hooks/chatbot/useChatbot';
+import { Brand } from '@/constants/theme';
 
 const SUGGESTIONS = ['Quiero comprar casa', 'Quiero refinanciar', 'Agendar cita'];
 
@@ -35,14 +36,14 @@ function MessageBubble({ message }: { message: ChatMessage }) {
     <View className={`mb-2 max-w-[85%] ${isUser ? 'self-end' : 'self-start'}`}>
       <View
         className={`rounded-[20px] px-4 py-2.5 ${
-          isUser ? 'rounded-br-md bg-negro' : 'rounded-bl-md bg-humo'
+          isUser ? 'rounded-br-md bg-primario' : 'rounded-bl-md bg-humo'
         }`}
       >
         <Text
           className={`font-medium ${isUser ? 'text-blanco' : 'text-negro'}`}
           style={{ fontSize: 15, lineHeight: 21 }}
         >
-          {renderLinkedText(message.content, isUser ? 'text-blanco' : 'text-negro')}
+          {renderLinkedText(message.content, isUser ? 'text-blanco' : 'text-primario')}
         </Text>
       </View>
     </View>
@@ -84,7 +85,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="Abrir asistente"
-          className="absolute right-5 items-center justify-center rounded-full bg-negro"
+          className="absolute right-5 items-center justify-center rounded-full bg-primario"
           style={{
             bottom: bottomOffset,
             width: FAB_SIZE,
@@ -125,7 +126,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
           >
             {/* Header */}
             <View className="flex-row items-center border-b border-niebla px-5 py-4">
-              <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-negro">
+              <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-primario">
                 <Ionicons name="sparkles" size={16} color="#FFFFFF" />
               </View>
               <View className="flex-1">
@@ -133,7 +134,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
                 <Text className="text-xs font-medium text-gris">
                   {remaining !== null && remaining <= 10
                     ? `Te quedan ${remaining} mensajes hoy`
-                    : 'Equipo de Kenneth Chavarría'}
+                    : 'Equipo de Ya Estoy Listo'}
                 </Text>
               </View>
               {messages.length > 0 && (
@@ -175,7 +176,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
                 <>
                   {isSending && (
                     <View className="mb-2 flex-row items-center self-start rounded-[20px] rounded-bl-md bg-humo px-4 py-3">
-                      <ActivityIndicator size="small" color="#000000" />
+                      <ActivityIndicator size="small" color={Brand.primary} />
                       <Text className="ml-2 text-sm font-medium text-gris">Escribiendo…</Text>
                     </View>
                   )}
@@ -212,7 +213,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
                   onChangeText={setInput}
                   placeholder={limitReached ? 'Límite diario alcanzado' : 'Escribe tu pregunta...'}
                   placeholderTextColor="#8C8C8C"
-                  selectionColor="#000000"
+                  selectionColor={Brand.primary}
                   editable={!limitReached}
                   maxLength={CHAT_MAX_LENGTH}
                   multiline
@@ -225,7 +226,7 @@ export function ChatbotFab({ visible, bottomOffset }: ChatbotFabProps) {
                 disabled={!canSend}
                 accessibilityLabel="Enviar mensaje"
                 className={`h-11 w-11 items-center justify-center rounded-full ${
-                  canSend ? 'bg-negro' : 'bg-niebla'
+                  canSend ? 'bg-primario' : 'bg-niebla'
                 }`}
               >
                 <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
