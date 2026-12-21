@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 
 const LOGO = require('../../assets/images/logo/yel_academy_logo_reverso.png');
-const BACKGROUND = require('../../assets/images/bg/bienvenida-knn.webp');
+const BACKGROUND = require('../../assets/images/bg/portada_app.jpg');
 
 export default function WelcomeScreen() {
   const router = useRouter();
