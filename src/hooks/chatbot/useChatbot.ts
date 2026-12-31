@@ -11,6 +11,8 @@ export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
+  /** La persona ya reportó esta respuesta */
+  reported?: boolean;
 }
 
 /** Debe coincidir con el backend (AcademyChatbotService) */
@@ -19,7 +21,7 @@ export const CHAT_MAX_LENGTH = 500;
 
 const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const useChatbot = (companyUid: string) => {
+export const useChatbot = (companyUid: string, onConsentRequired?: () => void) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +61,11 @@ export const useChatbot = (companyUid: string) => {
         if (isAxiosError<ChatbotErrorResponse>(err)) {
           const data = err.response?.data;
 
-          if (data?.code === 'DAILY_LIMIT_REACHED') {
+          if (data?.code === 'AI_CONSENT_REQUIRED') {
+            // El aviso cambió o no se aceptó: quitamos el mensaje y volvemos a pedirlo
+            setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
+            onConsentRequired?.();
+          } else if (data?.code === 'DAILY_LIMIT_REACHED') {
             // Límite diario (controlador)
             setLimitReached(true);
             setRemaining(0);
@@ -78,8 +84,12 @@ export const useChatbot = (companyUid: string) => {
         setIsSending(false);
       }
     },
-    [companyUid, messages, limitReached]
+    [companyUid, messages, limitReached, onConsentRequired]
   );
+
+  const markReported = useCallback((id: string) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, reported: true } : m)));
+  }, []);
 
   /** Borra la conversación (no reinicia el límite diario, ese vive en el backend) */
   const reset = useCallback(() => {
@@ -87,5 +97,5 @@ export const useChatbot = (companyUid: string) => {
     setError(null);
   }, []);
 
-  return { messages, isSending, error, remaining, limitReached, send, reset };
+  return { messages, isSending, error, remaining, limitReached, send, reset, markReported };
 };

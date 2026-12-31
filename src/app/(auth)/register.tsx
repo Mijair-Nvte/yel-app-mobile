@@ -5,10 +5,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { ConsentCheckbox } from '@/components/auth/ConsentCheckbox';
 import { useRegister } from '@/hooks/auth/useRegister';
 import { openLegalDocument } from '@/constants/legal';
 
@@ -21,6 +21,7 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [smsConsent, setSmsConsent] = useState(false);
 
   const handleRegister = async () => {
     if (!name || !email || !password || !passwordConfirmation) {
@@ -34,7 +35,7 @@ export default function RegisterScreen() {
     }
 
     if (!acceptTerms) {
-      setError('Debes aceptar los Términos y la Política de privacidad.');
+      setError('Debes ser mayor de 18 años y aceptar los Términos y la Política de privacidad.');
       return;
     }
 
@@ -43,6 +44,8 @@ export default function RegisterScreen() {
       email,
       password,
       password_confirmation: passwordConfirmation,
+      accept_terms: acceptTerms,
+      sms_consent: smsConsent,
     });
 
     if (result.success && result.data && result.data.requiresOtp) {
@@ -116,30 +119,21 @@ export default function RegisterScreen() {
         accessibilityLabel="Confirmar contraseña"
       />
 
-      {/* Términos y privacidad (obligatorio) */}
-      <View className="mb-8 mt-1 flex-row items-start px-1">
-        <TouchableOpacity
-          onPress={() => setAcceptTerms((prev) => !prev)}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: acceptTerms }}
-          accessibilityLabel="Acepto los Términos y condiciones y la Política de privacidad"
-          hitSlop={10}
-          activeOpacity={0.8}
-          className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${
-            acceptTerms ? 'border-primario bg-primario' : 'border-niebla bg-blanco'
-          }`}
+      {/* Consentimientos: el backend guarda el texto exacto de CONSENT_VERSION */}
+      <View className="mb-6 mt-1">
+        <ConsentCheckbox
+          checked={acceptTerms}
+          onToggle={() => setAcceptTerms((prev) => !prev)}
+          badge="Obligatorio"
+          accessibilityLabel="Soy mayor de 18 años y acepto los Términos y Condiciones y la Política de Privacidad"
         >
-          {acceptTerms && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
-        </TouchableOpacity>
-
-        <Text className="ml-3 flex-1 text-sm font-medium leading-5 text-grafito">
-          Acepto los{' '}
+          Soy mayor de 18 años y acepto los{' '}
           <Text
             className="font-bold text-primario underline"
             onPress={() => openLegalDocument('terms')}
             accessibilityRole="link"
           >
-            Términos y condiciones
+            Términos y Condiciones
           </Text>{' '}
           y la{' '}
           <Text
@@ -147,9 +141,26 @@ export default function RegisterScreen() {
             onPress={() => openLegalDocument('privacy')}
             accessibilityRole="link"
           >
-            Política de privacidad
+            Política de Privacidad
           </Text>
           .
+        </ConsentCheckbox>
+
+        <ConsentCheckbox
+          checked={smsConsent}
+          onToggle={() => setSmsConsent((prev) => !prev)}
+          badge="Opcional"
+          accessibilityLabel="Acepto recibir promociones de YEL Group LLC por SMS, WhatsApp y llamadas"
+        >
+          Acepto recibir promociones de YEL Group LLC (Ya Estoy Listo) en mi número por SMS, WhatsApp y
+          llamadas, incluso automatizadas o pregrabadas. No es requisito para registrarme ni comprar. La
+          frecuencia varía y pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar o HELP
+          para ayuda.
+        </ConsentCheckbox>
+
+        <Text className="mt-1 px-1 text-xs leading-[18px] text-gris">
+          Al enviar tus datos, también podrás recibir correos sobre nuestras clases, eventos y servicios.
+          Puedes darte de baja cuando quieras.
         </Text>
       </View>
 
@@ -160,6 +171,12 @@ export default function RegisterScreen() {
         onPress={handleRegister}
         disabled={!acceptTerms || isLoading}
       />
+
+      {!acceptTerms && (
+        <Text className="mt-2 text-center text-xs font-medium text-gris">
+          Marca la casilla obligatoria para crear tu cuenta.
+        </Text>
+      )}
     </AuthLayout>
   );
 }

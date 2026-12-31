@@ -17,6 +17,10 @@ export interface RegisterPayload {
   password_confirmation: string;
   source: 'yel_mobile';
   company_uid: string;
+  /** Consentimientos: el backend guarda el texto exacto de esta versión */
+  consent_version: string;
+  accept_terms: boolean;
+  sms_consent: boolean;
 }
 
 export interface VerifyRegistrationPayload {

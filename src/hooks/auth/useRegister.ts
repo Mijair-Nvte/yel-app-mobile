@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { authService, RegisterPayload } from '@/services/auth.service';
+import { CONSENT_VERSION } from '@/constants/legal';
 
 export const useRegister = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const register = async (formData: Omit<RegisterPayload, 'source' | 'company_uid'>) => {
+  const register = async (formData: Omit<RegisterPayload, 'source' | 'company_uid' | 'consent_version'>) => {
     setIsLoading(true);
     setError(null);
     
@@ -13,6 +14,7 @@ export const useRegister = () => {
       const payload: RegisterPayload = {
         ...formData,
         source: 'yel_mobile',
+        consent_version: CONSENT_VERSION,
         company_uid: process.env.EXPO_PUBLIC_COMPANY_UID || 'wsk_tu_company_uid'
       };
 

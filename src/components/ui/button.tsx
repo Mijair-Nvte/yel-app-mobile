@@ -8,22 +8,31 @@ interface ButtonProps extends TouchableOpacityProps {
   isLoading?: boolean;
 }
 
-export function Button({ title, variant = 'primary', isLoading, className, style, ...props }: ButtonProps) {
+export function Button({ title, variant = 'primary', isLoading, className, style, disabled, ...props }: ButtonProps) {
+  const isDisabled = variant === 'disabled' || !!disabled;
+
   // Solo "cargando" se pone en salvia
   const getVariantStyles = () => {
     if (isLoading) return 'bg-salvia';
     switch (variant) {
       case 'secondary': return 'bg-blanco';
-      case 'disabled':
-      case 'primary': default: return 'bg-primario shadow-lg shadow-primario/20';
+      case 'disabled': return 'bg-gris/25';
+      case 'primary': default: return 'bg-primario';
     }
   };
+
+  // La sombra va en style y no en className: NativeWind truena si se agregan
+  // clases shadow-* después del primer render (p. ej. al pasar de disabled a primary).
+  const primaryShadow =
+    !isLoading && variant === 'primary'
+      ? { shadowColor: '#E83983', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 }
+      : undefined;
 
   const getVariantTextStyles = () => {
     if (isLoading) return 'text-carbon font-semibold';
     switch (variant) {
       case 'secondary': return 'text-carbon font-semibold';
-      case 'disabled':
+      case 'disabled': return 'text-gris font-semibold';
       case 'primary': default: return 'text-blanco font-semibold';
     }
   };
@@ -38,9 +47,10 @@ export function Button({ title, variant = 'primary', isLoading, className, style
     <TouchableOpacity
       activeOpacity={0.88}
       className={`h-14 rounded-full items-center justify-center flex-row ${getVariantStyles()} ${className || ''}`}
-      style={[secondaryBorder, style]}
-      disabled={variant === 'disabled' || isLoading}
+      style={[primaryShadow, secondaryBorder, style]}
       {...props}
+      disabled={isDisabled || isLoading}
+      accessibilityState={{ disabled: isDisabled || !!isLoading }}
     >
       {isLoading && <ActivityIndicator color="#141716" />}
       <Text className={`text-base ${getVariantTextStyles()} ${isLoading ? 'ml-3' : ''}`}>{title}</Text>

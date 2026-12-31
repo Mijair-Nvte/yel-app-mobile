@@ -2,7 +2,7 @@
   "expo": {
     "name": "YEL Academy",
     "slug": "yel-academy",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "yelacademy",
@@ -55,12 +55,21 @@
       "expo-asset",
       "expo-web-browser",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "YEL Academy usa tus fotos para cambiar tu foto de perfil y compartir imágenes en la Comunidad.",
+          "cameraPermission": "YEL Academy usa la cámara para tomar tu foto de perfil.",
+          "microphonePermission": "YEL Academy usa el micrófono para grabar los audios que publicas en la Comunidad."
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "YEL Academy usa el micrófono para grabar los audios que publicas en la Comunidad.",
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -76,6 +85,12 @@
         "projectId": "7a1d59eb-7af4-4bc3-8ce1-e77349ba74b7"
       }
     },
-    "owner": "mijairdev"
+    "owner": "mijairdev",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7a1d59eb-7af4-4bc3-8ce1-e77349ba74b7"
+    }
   }
 }
