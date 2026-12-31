@@ -1,7 +1,6 @@
 // src/hooks/courses/useCourseDetail.ts
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
-import { router } from 'expo-router';
 import { isAxiosError } from 'axios';
 import { courseService, CourseDetail } from '@/services/courses/course.service';
 import { getProductPrice, purchaseProduct } from '@/services/purchases/purchases';
@@ -12,7 +11,12 @@ const getErrorMessage = (err: unknown, fallback: string): string => {
   return fallback;
 };
 
-export const useCourseDetail = (companyUid: string, slug: string) => {
+/**
+ * Detalle del curso: una sola pantalla para inscritos y no inscritos.
+ * - Con slug pedimos la ficha pública (precio, producto de la tienda, lecciones de muestra).
+ * - Si está inscrito, pedimos además "mis cursos" (lecciones completadas y recursos con enlace).
+ */
+export const useCourseDetail = (companyUid: string, slug?: string, courseUid?: string) => {
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isEnrolling, setIsEnrolling] = useState(false);
@@ -23,24 +27,60 @@ export const useCourseDetail = (companyUid: string, slug: string) => {
     price: string | null;
   } | null>(null);
 
-  const fetchCourse = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const response = await courseService.getCourseDetail(companyUid, slug);
-      setCourse(response.data);
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Error al cargar el curso'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [companyUid, slug]);
+  const hasCourseRef = useRef(false);
+
+  /** silent: recarga sin mostrar el cargando (ej. al volver de una lección) */
+  const fetchCourse = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent || !hasCourseRef.current) setIsLoading(true);
+        setError(null);
+
+        let publicCourse: CourseDetail | null = null;
+        if (slug) {
+          publicCourse = (await courseService.getCourseDetail(companyUid, slug)).data;
+        }
+
+        const uid = courseUid || publicCourse?.uid;
+        let next = publicCourse;
+
+        if (uid && (!publicCourse || publicCourse.is_enrolled)) {
+          try {
+            const mine = (await courseService.getMyCourseDetail(companyUid, uid)).data;
+            next = {
+              ...publicCourse,
+              ...mine,
+              is_enrolled: true,
+              revenuecat_entitlement_id: publicCourse?.revenuecat_entitlement_id,
+              // Inscrito: todas las lecciones se pueden ver
+              modules: mine.modules.map((mod) => ({
+                ...mod,
+                lessons: mod.lessons.map((lesson) => ({ ...lesson, can_watch: true })),
+              })),
+            };
+          } catch (err: unknown) {
+            // Sin la ficha pública no tenemos nada que mostrar
+            if (!publicCourse) throw err;
+          }
+        }
+
+        if (!next) throw new Error('No encontramos este curso.');
+        hasCourseRef.current = true;
+        setCourse(next);
+      } catch (err: unknown) {
+        if (!silent || !hasCourseRef.current) setError(getErrorMessage(err, 'Error al cargar el curso'));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [companyUid, slug, courseUid]
+  );
 
   useEffect(() => {
-    if (companyUid && slug) {
+    if (companyUid && (slug || courseUid)) {
       fetchCourse();
     }
-  }, [companyUid, slug, fetchCourse]);
+  }, [companyUid, slug, courseUid, fetchCourse]);
 
   // Cuando el curso es de pago, pedimos el precio a la tienda vía RevenueCat
   const productId = course && !course.is_free ? course.revenuecat_entitlement_id : undefined;
@@ -62,17 +102,15 @@ export const useCourseDetail = (companyUid: string, slug: string) => {
   const storePrice: string | null =
     productId && storePriceEntry?.productId === productId ? storePriceEntry.price : null;
 
-  const openPlayer = (courseUid: string): void => {
-    router.replace({
-      pathname: '/(app)/course-player',
-      params: { courseUid },
-    });
+  // Ya inscrito: nos quedamos en el detalle y recargamos para mostrar todo el contenido
+  const showEnrolled = (): void => {
+    fetchCourse(true);
   };
 
   // Curso gratis: inscripción directa en Laravel
   const processFreeEnrollment = async (courseUid: string): Promise<void> => {
     await courseService.enrollCourse(companyUid, courseUid);
-    openPlayer(courseUid);
+    showEnrolled();
   };
 
   // Curso de pago: el backend verifica la compra en RevenueCat e inscribe
@@ -80,7 +118,7 @@ export const useCourseDetail = (companyUid: string, slug: string) => {
     const sync = await courseService.syncPurchases(companyUid);
 
     if (sync.courses.includes(courseUid)) {
-      openPlayer(courseUid);
+      showEnrolled();
       return;
     }
 
@@ -138,5 +176,7 @@ export const useCourseDetail = (companyUid: string, slug: string) => {
     }
   };
 
-  return { course, storePrice, isLoading, isEnrolling, error, enroll, refetch: fetchCourse };
+  const refetch = useCallback(() => fetchCourse(true), [fetchCourse]);
+
+  return { course, storePrice, isLoading, isEnrolling, error, enroll, refetch };
 };

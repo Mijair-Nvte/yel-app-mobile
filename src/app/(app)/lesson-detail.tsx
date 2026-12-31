@@ -11,21 +11,47 @@ import { api } from '@/services/api';
 import { Resource } from '@/services/courses/course.service';
 import { Brand } from '@/constants/theme';
 
+function parseResources(param?: string): Resource[] {
+  if (!param) return [];
+  try {
+    const parsed = JSON.parse(param);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function LessonDetailScreen() {
   const router = useRouter();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
-  const { videoUrl, title, lessonUid, courseUid, isCompletedParam, resourcesParam } = useLocalSearchParams<{
+  const {
+    videoUrl,
+    title,
+    lessonUid,
+    courseUid,
+    isCompletedParam,
+    resourcesParam,
+    moduleResourcesParam,
+    courseResourcesParam,
+  } = useLocalSearchParams<{
     videoUrl: string;
     title: string;
     lessonUid: string;
     courseUid: string;
     isCompletedParam: string;
     resourcesParam: string;
+    moduleResourcesParam: string;
+    courseResourcesParam: string;
   }>();
 
   const initialIsCompleted = isCompletedParam === 'true';
-  const resources: Resource[] = resourcesParam ? JSON.parse(resourcesParam) : [];
+  // Igual que la web: recursos de la lección, del módulo y del curso
+  const resourceGroups = [
+    { title: 'De esta lección', resources: parseResources(resourcesParam) },
+    { title: 'De este módulo', resources: parseResources(moduleResourcesParam) },
+    { title: 'Del curso', resources: parseResources(courseResourcesParam) },
+  ].filter((group) => group.resources.length > 0);
 
   const [isCompleted, setIsCompleted] = useState(initialIsCompleted);
   const [isToggling, setIsToggling] = useState(false);
@@ -120,28 +146,41 @@ export default function LessonDetailScreen() {
 
           {/* Recursos */}
           <Text className="mb-4 text-[11px] font-bold uppercase tracking-widest text-gris">
-            Recursos de la lección
+            Recursos
           </Text>
 
-          {resources.length > 0 ? (
-            resources.map((res) => (
-              <TouchableOpacity
-                key={res.uid}
-                onPress={() => res.public_url && Linking.openURL(res.public_url)}
-                activeOpacity={0.8}
-                className="mb-3 flex-row items-center rounded-2xl border border-niebla bg-blanco p-4"
-              >
-                <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-humo">
-                  <Ionicons name="document-text-outline" size={22} color="#000000" />
-                </View>
-                <View className="mr-2 flex-1">
-                  <Text className="text-sm font-bold text-negro" numberOfLines={1}>
-                    {res.title || res.file_name}
-                  </Text>
-                  <Text className="mt-0.5 text-xs text-gris">{formatFileSize(res.file_size)}</Text>
-                </View>
-                <Ionicons name="download-outline" size={20} color="#3A3A3A" />
-              </TouchableOpacity>
+          {resourceGroups.length > 0 ? (
+            resourceGroups.map((group) => (
+              <View key={group.title} className="mb-4">
+                <Text className="mb-3 text-sm font-bold text-negro">{group.title}</Text>
+                {group.resources.map((res) => (
+                  <TouchableOpacity
+                    key={res.uid}
+                    onPress={() =>
+                      res.public_url
+                        ? Linking.openURL(res.public_url)
+                        : Alert.alert('Recurso bloqueado', 'Inscríbete al curso para descargar este archivo.')
+                    }
+                    activeOpacity={0.8}
+                    className="mb-3 flex-row items-center rounded-2xl border border-niebla bg-blanco p-4"
+                  >
+                    <View className="mr-4 h-11 w-11 items-center justify-center rounded-xl bg-humo">
+                      <Ionicons name="document-text-outline" size={22} color="#000000" />
+                    </View>
+                    <View className="mr-2 flex-1">
+                      <Text className="text-sm font-bold text-negro" numberOfLines={1}>
+                        {res.title || res.file_name}
+                      </Text>
+                      <Text className="mt-0.5 text-xs text-gris">{formatFileSize(res.file_size)}</Text>
+                    </View>
+                    <Ionicons
+                      name={res.public_url ? 'download-outline' : 'lock-closed-outline'}
+                      size={20}
+                      color="#3A3A3A"
+                    />
+                  </TouchableOpacity>
+                ))}
+              </View>
             ))
           ) : (
             <View className="items-center rounded-3xl bg-humo py-10">

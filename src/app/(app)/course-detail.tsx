@@ -1,10 +1,11 @@
 // src/app/(app)/course-detail.tsx
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator, Alert } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCourseDetail } from '@/hooks/courses/useCourseDetail';
+import { CourseDetail, Lesson, Module } from '@/services/courses/course.service';
 import { isPurchasesAvailable } from '@/services/purchases/purchases';
 import { formatDuration } from '@/utils/duration';
 import { ScreenWrapper } from '@/components/common/ScreenWrapper';
@@ -13,10 +14,26 @@ import { Brand } from '@/constants/theme';
 
 export default function CourseDetailScreen() {
   const router = useRouter();
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, courseUid } = useLocalSearchParams<{ slug?: string; courseUid?: string }>();
   const companyUid = process.env.EXPO_PUBLIC_COMPANY_UID as string;
 
-  const { course, storePrice, isLoading, isEnrolling, error, enroll } = useCourseDetail(companyUid, slug);
+  const { course, storePrice, isLoading, isEnrolling, error, enroll, refetch } = useCourseDetail(
+    companyUid,
+    slug,
+    courseUid
+  );
+
+  // Al volver de una lección recargamos (sin cargando) para ver lo que marcó como vista
+  const isFirstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      refetch();
+    }, [refetch])
+  );
 
   // Precio que cobra la tienda. Solo en Expo Go/desarrollo usamos el del backend.
   const priceLabel: string | null =
@@ -28,6 +45,33 @@ export default function CourseDetailScreen() {
   });
 
   const totalLessons = course?.modules.reduce((acc, mod) => acc + mod.lessons.length, 0) ?? 0;
+  const completedLessons =
+    course?.modules.reduce((acc, mod) => acc + mod.lessons.filter((l) => l.is_completed).length, 0) ?? 0;
+  const progress = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  // Siguiente lección por ver (o la primera si ya terminó todo)
+  const nextLesson = course ? findNextLesson(course) : null;
+
+  const openLesson = (mod: Module, lesson: Lesson) => {
+    if (!course) return;
+    if (!lesson.can_watch) {
+      Alert.alert('Contenido bloqueado', 'Inscríbete al curso para ver esta lección.');
+      return;
+    }
+    if (player.playing) player.pause();
+    router.push({
+      pathname: '/lesson-detail',
+      params: {
+        lessonUid: lesson.uid,
+        courseUid: course.uid,
+        videoUrl: lesson.video_url ?? '',
+        title: lesson.title,
+        isCompletedParam: lesson.is_completed ? 'true' : 'false',
+        resourcesParam: JSON.stringify(lesson.resources || []),
+        moduleResourcesParam: JSON.stringify(mod.resources || []),
+        courseResourcesParam: JSON.stringify(course.resources || []),
+      },
+    });
+  };
 
   // Duración total del curso (suma de las lecciones que ya tienen duración)
   const totalDuration = formatDuration(
@@ -127,16 +171,30 @@ export default function CourseDetailScreen() {
           </Text>
         </View>
 
-        <Text className="mb-3 text-2xl font-black leading-tight tracking-tight text-negro">
+        <Text className="mb-5 text-2xl font-black leading-tight tracking-tight text-negro">
           {course.title}
         </Text>
-        <Text className="mb-6 text-base leading-relaxed text-grafito">{course.description}</Text>
 
         {/* Acción */}
         {course.is_enrolled ? (
-          <View className="mb-8 flex-row items-center justify-center rounded-full bg-humo py-3.5">
-            <Ionicons name="checkmark-circle" size={18} color="#000000" />
-            <Text className="ml-2 text-sm font-bold text-negro">Ya estás inscrito en este curso</Text>
+          <View className="mb-8">
+            <View className="mb-2 flex-row items-center justify-between">
+              <Text className="text-sm font-bold text-negro">Tu progreso</Text>
+              <Text className="text-sm font-bold text-primario">{progress}%</Text>
+            </View>
+            <View className="mb-1 h-2 w-full overflow-hidden rounded-full bg-humo">
+              <View className="h-2 rounded-full bg-primario" style={{ width: `${progress}%` }} />
+            </View>
+            <Text className="mb-5 text-xs font-medium text-gris">
+              {completedLessons} de {totalLessons} {totalLessons === 1 ? 'lección vista' : 'lecciones vistas'}
+            </Text>
+            {nextLesson && (
+              <Button
+                title={completedLessons === 0 ? 'Empezar curso' : progress === 100 ? 'Ver de nuevo' : 'Continuar'}
+                variant="primary"
+                onPress={() => openLesson(nextLesson.module, nextLesson.lesson)}
+              />
+            )}
           </View>
         ) : (
           <View className="mb-8">
@@ -158,6 +216,9 @@ export default function CourseDetailScreen() {
           </View>
         )}
 
+        {/* Descripción: recortada para que el progreso y el botón queden a la vista */}
+        {course.description ? <CourseDescription text={course.description} /> : null}
+
         {/* Contenido */}
         <Text className="mb-4 text-xl font-extrabold tracking-tight text-negro">Contenido del curso</Text>
 
@@ -177,25 +238,7 @@ export default function CourseDetailScreen() {
                 className={`flex-row items-center justify-between px-5 py-4 ${
                   index < mod.lessons.length - 1 ? 'border-b border-niebla' : ''
                 }`}
-                onPress={() => {
-                  if (lesson.can_watch) {
-                    if (player.playing) player.pause();
-
-                    router.push({
-                      pathname: '/lesson-detail',
-                      params: {
-                        lessonUid: lesson.uid,
-                        courseUid: course.uid,
-                        videoUrl: lesson.video_url,
-                        title: lesson.title,
-                        isCompletedParam: lesson.is_completed ? 'true' : 'false',
-                        resourcesParam: JSON.stringify(lesson.resources || []),
-                      },
-                    });
-                  } else {
-                    Alert.alert('Contenido bloqueado', 'Inscríbete al curso para ver esta lección.');
-                  }
-                }}
+                onPress={() => openLesson(mod, lesson)}
               >
                 <View className="mr-3 flex-1 flex-row items-center">
                   <View
@@ -204,8 +247,8 @@ export default function CourseDetailScreen() {
                     }`}
                   >
                     <Ionicons
-                      name={lesson.can_watch ? 'play' : 'lock-closed'}
-                      size={14}
+                      name={!lesson.can_watch ? 'lock-closed' : lesson.is_completed ? 'checkmark' : 'play'}
+                      size={lesson.is_completed ? 16 : 14}
                       color={lesson.can_watch ? '#FFFFFF' : '#8C8C8C'}
                     />
                   </View>
@@ -225,5 +268,56 @@ export default function CourseDetailScreen() {
         ))}
       </ScrollView>
     </ScreenWrapper>
+  );
+}
+
+/** Primera lección sin ver; si ya vio todas, la primera del curso */
+function findNextLesson(course: CourseDetail): { module: Module; lesson: Lesson } | null {
+  let first: { module: Module; lesson: Lesson } | null = null;
+  for (const mod of course.modules) {
+    for (const lesson of mod.lessons) {
+      if (!lesson.can_watch) continue;
+      if (!first) first = { module: mod, lesson };
+      if (!lesson.is_completed) return { module: mod, lesson };
+    }
+  }
+  return first;
+}
+
+const DESCRIPTION_LINES = 4;
+
+/** Descripción con "Leer más" cuando pasa de 4 líneas */
+function CourseDescription({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [isLong, setIsLong] = useState(false);
+
+  return (
+    <View className="mb-8">
+      <Text className="mb-2 text-xl font-extrabold tracking-tight text-negro">Acerca del curso</Text>
+      {/* Texto oculto sin recortar: solo sirve para saber cuántas líneas ocupa */}
+      <Text
+        className="absolute left-0 right-0 text-base leading-relaxed opacity-0"
+        onTextLayout={(e) => setIsLong(e.nativeEvent.lines.length > DESCRIPTION_LINES)}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {text}
+      </Text>
+      <Text
+        className="text-base leading-relaxed text-grafito"
+        numberOfLines={expanded ? undefined : DESCRIPTION_LINES}
+      >
+        {text}
+      </Text>
+      {isLong && (
+        <TouchableOpacity
+          onPress={() => setExpanded((v) => !v)}
+          accessibilityRole="button"
+          className="mt-2 self-start py-1"
+        >
+          <Text className="text-sm font-bold text-primario">{expanded ? 'Leer menos' : 'Leer más'}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
   );
 }

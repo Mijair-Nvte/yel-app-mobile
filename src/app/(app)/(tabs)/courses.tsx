@@ -96,9 +96,7 @@ function CourseSection({
           course={course}
           showProgress={filter === 'enrolled'}
           onPress={() =>
-            filter === 'enrolled'
-              ? router.push({ pathname: '/(app)/course-player', params: { courseUid: course.uid } })
-              : router.push({ pathname: '/course-detail', params: { courseUid: course.uid, slug: course.slug } })
+            router.push({ pathname: '/course-detail', params: { courseUid: course.uid, slug: course.slug } })
           }
         />
       ))}

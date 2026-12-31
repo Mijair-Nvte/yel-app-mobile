@@ -131,13 +131,9 @@ export default function HomeScreen() {
   const latestClasses = classes.slice(0, RAIL_LIMIT);
   const progress = Math.min(Math.max(ongoingCourse?.progress_percentage ?? 0, 0), 100);
 
-  // Inscrito → reproductor. No inscrito → detalle (necesita el slug)
+  // Una sola pantalla del curso: muestra progreso si está inscrito, o la opción de inscribirse
   const openCourse = (course: Course) => {
-    if (course.is_enrolled) {
-      router.push({ pathname: '/(app)/course-player', params: { courseUid: course.uid } });
-    } else {
-      router.push({ pathname: '/course-detail', params: { courseUid: course.uid, slug: course.slug } });
-    }
+    router.push({ pathname: '/course-detail', params: { courseUid: course.uid, slug: course.slug } });
   };
 
   return (
